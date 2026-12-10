@@ -11,7 +11,7 @@
       "isBackground": true,
       "problemMatcher": [],
       "windows": {
-        "command": ".\\mvnw.cmd spring-boot:run"
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File run.ps1"
       }
     },
     {
@@ -24,7 +24,7 @@
       "group": "test",
       "problemMatcher": [],
       "windows": {
-        "command": ".\\mvnw.cmd test"
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File run.ps1 test"
       }
     },
     {

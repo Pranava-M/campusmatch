@@ -14,6 +14,12 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  # Browse the database at http://localhost:8080/h2-console
+  # JDBC URL: jdbc:h2:file:./data/campusmatch   user: sa   password: (empty)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
   servlet:
     multipart:
       max-file-size: 5MB

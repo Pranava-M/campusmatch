@@ -32,6 +32,7 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable()) // no cookies, so no CSRF risk
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .headers(h -> h.frameOptions(f -> f.sameOrigin())) // the H2 console uses frames
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/meta/**").permitAll()
