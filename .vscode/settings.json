@@ -1,7 +1,12 @@
 {
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.compile.nullAnalysis.mode": "disabled",
-  "files.exclude": { "**/node_modules": true, "**/target": true },
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/target": true
+  },
   "git.autofetch": true,
-  "editor.formatOnSave": false
+  "editor.formatOnSave": false,
+  "npm.enableScriptExplorer": true,
+  "npm.scriptExplorerAction": "run"
 }
