@@ -1,0 +1,32 @@
+# Render blueprint: New > Blueprint in the Render dashboard, then pick this repository.
+# Creates the app (built from the Dockerfile) and a PostgreSQL database, and wires them together.
+services:
+  - type: web
+    name: campusmatch
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: postgres
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_HOST
+        fromDatabase: { name: campusmatch-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: campusmatch-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: campusmatch-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: campusmatch-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: campusmatch-db, property: password }
+      # Keep the demo accounts while you show the project; set to false for real users
+      - key: CAMPUSMATCH_SEED_DEMO_DATA
+        value: "true"
+
+databases:
+  - name: campusmatch-db
+    plan: free
+    databaseName: campusmatch
+    user: campusmatch

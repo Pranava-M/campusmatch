@@ -123,6 +123,13 @@ docker compose up --build
 This builds the React app into the Spring Boot jar, starts PostgreSQL, and serves everything at
 http://localhost:8080.
 
+## Deploy it
+
+`render.yaml` is a Render blueprint. Sign in to [Render](https://render.com), choose **New > Blueprint**, and pick
+this repository. Render builds the Docker image, creates a free PostgreSQL database, generates a JWT secret and
+connects them. Flyway creates the tables on the first start and the NIRF data is loaded automatically.
+Free services sleep when idle, so the first request after a while takes about a minute.
+
 ## How the score works
 
 Only branches that fit the role count, each in proportion to its weight. For a Frontend Developer role,
