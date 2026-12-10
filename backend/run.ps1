@@ -50,5 +50,5 @@ Write-Host "Using JDK: $jdk" -ForegroundColor Cyan
 & (Join-Path $jdk 'bin\java.exe') -version
 
 $goals = if ($args.Count -gt 0) { $args } else { @('spring-boot:run') }
-& .\mvnw.cmd @goals
+& .\mvnw.cmd -e @goals
 exit $LASTEXITCODE
