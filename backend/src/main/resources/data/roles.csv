@@ -1,0 +1,14 @@
+code,name,category,branchWeights,skills,allUgShare
+FRONTEND,Frontend Developer,Software,CSE:1|IT:1|CSBS:0.9|AIDS:0.8|AIML:0.8|ECE:0.5,React|TypeScript|CSS|Accessibility,0.5
+BACKEND_JAVA,Java Backend Developer,Software,CSE:1|IT:1|CSBS:0.9|AIDS:0.7|AIML:0.7|ECE:0.5,Java|Spring Boot|SQL|REST APIs,0.5
+FULLSTACK,Full Stack Developer,Software,CSE:1|IT:1|CSBS:0.9|AIDS:0.8|AIML:0.8|ECE:0.5,Java|React|SQL|Git,0.5
+DEVOPS,DevOps and Cloud Engineer,Software,CSE:1|IT:1|CSBS:0.7|AIDS:0.6|ECE:0.5|EEE:0.3,Linux|Docker|AWS|CI/CD,0.5
+QA,QA and Test Engineer,Software,CSE:0.9|IT:0.9|CSBS:0.8|AIDS:0.7|AIML:0.7|ECE:0.7|EEE:0.6|MECH:0.3,Selenium|Java|Test design,0.6
+DATA_ANALYST,Data Analyst,Data,AIDS:1|CSBS:0.9|AIML:0.9|CSE:0.8|IT:0.8|ECE:0.4|MECH:0.3,SQL|Python|Excel|Power BI,0.5
+ML_ENGINEER,Machine Learning Engineer,Data,AIML:1|AIDS:1|CSE:0.8|IT:0.6|ECE:0.4,Python|PyTorch|Statistics,0.4
+BUSINESS_ANALYST,Business Analyst,Business,CSBS:1|CSE:0.7|IT:0.7|AIDS:0.7|ECE:0.4|EEE:0.4|MECH:0.4|CIVIL:0.4,Excel|SQL|Communication,0.7
+EMBEDDED,Embedded Systems Engineer,Electronics,ECE:1|EEE:0.9|CSE:0.5,C|Microcontrollers|RTOS,0.2
+VLSI,VLSI Design Engineer,Electronics,ECE:1|EEE:0.7,Verilog|Digital design,0.15
+ELECTRICAL,Electrical Design Engineer,Core engineering,EEE:1|ECE:0.5,Power systems|AutoCAD,0.12
+MECH_DESIGN,Mechanical Design Engineer,Core engineering,MECH:1,SolidWorks|GD&T|CAD,0.12
+SITE_ENGINEER,Civil Site Engineer,Core engineering,CIVIL:1|MECH:0.3,AutoCAD|Estimation,0.08

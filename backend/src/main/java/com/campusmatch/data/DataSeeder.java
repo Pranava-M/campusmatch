@@ -1,0 +1,83 @@
+package com.campusmatch.data;
+
+import com.campusmatch.domain.AppUser;
+import com.campusmatch.domain.AppUserRepository;
+import com.campusmatch.domain.City;
+import com.campusmatch.domain.CityRepository;
+import com.campusmatch.domain.College;
+import com.campusmatch.domain.CollegeRepository;
+import com.campusmatch.domain.JobRole;
+import com.campusmatch.domain.JobRoleRepository;
+import java.util.HashMap;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Fills an empty database with a dataset and two demo accounts.
+ * campusmatch.dataset picks the data: "real" (NIRF 2025, default) or "demo" (fictional).
+ * Turn seeding off with campusmatch.seed-demo-data=false.
+ */
+@Component
+@ConditionalOnProperty(name = "campusmatch.seed-demo-data", havingValue = "true", matchIfMissing = true)
+public class DataSeeder implements ApplicationRunner {
+    public static final String DEMO_HR_EMAIL = "hr@demo.campusmatch.dev";
+    public static final String DEMO_HR_PASSWORD = "Demo@1234";
+    public static final String DEMO_ADMIN_EMAIL = "admin@demo.campusmatch.dev";
+    public static final String DEMO_ADMIN_PASSWORD = "Admin@1234";
+
+    private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
+
+    private final CityRepository cities;
+    private final CollegeRepository colleges;
+    private final JobRoleRepository roles;
+    private final AppUserRepository users;
+    private final ImportService importer;
+    private final PasswordEncoder passwordEncoder;
+    private final String dataset;
+
+    public DataSeeder(CityRepository cities, CollegeRepository colleges, JobRoleRepository roles,
+                      AppUserRepository users, ImportService importer, PasswordEncoder passwordEncoder,
+                      @Value("${campusmatch.dataset:real}") String dataset) {
+        this.dataset = dataset;
+        this.cities = cities;
+        this.colleges = colleges;
+        this.roles = roles;
+        this.users = users;
+        this.importer = importer;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Override
+    @Transactional
+    public void run(ApplicationArguments args) {
+        if (roles.count() == 0) {
+            DemoDataset.roles().forEach(r -> roles.save(
+                    new JobRole(r.code(), r.name(), r.category(), r.skills(), r.branchWeights(), r.allUgShare())));
+        }
+        if (cities.count() == 0) {
+            DemoDataset.cities(dataset).forEach(c -> cities.save(new City(c.name(), c.state(), c.latitude(), c.longitude())));
+        }
+        if (colleges.count() == 0) {
+            DemoDataset.colleges(dataset).forEach(importer::upsertCollege);
+            Map<String, College> cache = new HashMap<>();
+            DemoDataset.branchStats(dataset).forEach(s -> importer.upsertStat(s, cache));
+            log.info("Loaded the \"{}\" dataset: {} colleges", dataset, colleges.count());
+        }
+        if (!users.existsByEmailIgnoreCase(DEMO_HR_EMAIL)) {
+            users.save(new AppUser(DEMO_HR_EMAIL, passwordEncoder.encode(DEMO_HR_PASSWORD),
+                    "Priya Raman", "Demo Tech Pvt Ltd", AppUser.Role.HR));
+            users.save(new AppUser(DEMO_ADMIN_EMAIL, passwordEncoder.encode(DEMO_ADMIN_PASSWORD),
+                    "Data Admin", "CampusMatch", AppUser.Role.ADMIN));
+            log.info("Demo accounts: {} / {} and {} / {}", DEMO_HR_EMAIL, DEMO_HR_PASSWORD,
+                    DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD);
+        }
+    }
+}

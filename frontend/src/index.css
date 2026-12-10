@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+/*
+  CampusMatch design tokens
+  - Paper and ink: cool, quiet neutrals so the data carries the colour.
+  - Lapis: actions and the "students below your offer" area.
+  - Marigold: your offer. It is the one loud colour, used only for the offer.
+  - Five score colours, one per part of the score, used everywhere that part appears.
+*/
+@theme {
+  --color-paper: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-ink: #14202e;
+  --color-ink-soft: #46546a;
+  --color-muted: #6b788c;
+  --color-line: #dce1e7;
+  --color-line-soft: #eaedf1;
+
+  --color-lapis: #2445a8;
+  --color-lapis-dark: #1a3584;
+  --color-lapis-wash: #e8edfa;
+  --color-marigold: #f0a202;
+  --color-marigold-wash: #fdf1d6;
+  --color-good: #148f77;
+  --color-good-wash: #e0f3ee;
+  --color-warn: #c8492f;
+  --color-warn-wash: #fbe9e5;
+
+  --color-part-package: #f0a202;
+  --color-part-placement: #2445a8;
+  --color-part-talent: #148f77;
+  --color-part-trend: #7c5cc4;
+  --color-part-quality: #8a97a8;
+
+  --font-display: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Public Sans Variable", "Segoe UI", system-ui, sans-serif;
+
+  --radius-card: 8px;
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-paper);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+  :focus-visible {
+    outline: 2.5px solid var(--color-lapis);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border-radius: 6px;
+    padding: 0.55rem 1rem;
+    font-weight: 600;
+    transition: background-color 120ms, border-color 120ms, color 120ms;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--color-lapis);
+    color: white;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-lapis-dark);
+  }
+  .btn-quiet {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    color: var(--color-ink);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    border-color: var(--color-ink-soft);
+  }
+  .field {
+    width: 100%;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    padding: 0.55rem 0.75rem;
+  }
+  .field:focus {
+    border-color: var(--color-lapis);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-lapis-wash);
+  }
+  .label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-ink-soft);
+    margin-bottom: 0.3rem;
+  }
+  /* The slots in "We need [10] [Frontend developers] near [Coimbatore]" */
+  .slot {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid var(--color-marigold);
+    border-radius: 0;
+    padding: 0 0.15em;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--color-ink);
+    appearance: none;
+  }
+  select.slot {
+    padding-right: 1em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2346546a' stroke-width='1.6'/%3E%3C/svg%3E")
+      no-repeat right 0.1em center / 0.5em;
+    cursor: pointer;
+  }
+  input.slot::-webkit-outer-spin-button,
+  input.slot::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input.slot[type="number"] {
+    -moz-appearance: textfield;
+  }
+  .slot:focus {
+    outline: none;
+    background: var(--color-marigold-wash);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #e9edf1;
+}

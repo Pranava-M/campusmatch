@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: campusmatch
+  # Default: a file database in ./data, so you can run with no setup.
+  # Use the "postgres" profile (see application-postgres.yml) for PostgreSQL.
+  datasource:
+    url: jdbc:h2:file:./data/campusmatch;AUTO_SERVER=TRUE
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
+campusmatch:
+  seed-demo-data: true
+  # "real" = colleges from NIRF 2025 filings, "demo" = fictional colleges with branch-wise data
+  dataset: real
+  jwt:
+    # Development secret only. Set JWT_SECRET (32+ characters) anywhere real.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789-abcdefghijklmnop}
+    ttl: 8h
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

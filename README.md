@@ -1,0 +1,213 @@
+# CampusMatch
+
+Campus hiring decision support for HR teams. An HR lead types the hire as a sentence:
+
+> We need **10 Frontend Developers** within **40 km** of **Coimbatore** at **6.5 LPA**.
+
+CampusMatch ranks every college in that area with an explainable score out of 100, shows them on a map, suggests
+which campuses to visit to fill the openings, and tracks each campus from first contact to campus drive.
+
+The key idea: a college's overall placement number mixes every branch. A frontend role cares about CSE and IT,
+partly about ECE, and not at all about Civil. So each job role has **branch weights**, and placement and packages
+are measured only for the branches that fit the role.
+
+![Search results](docs/screenshots/search.png)
+
+## Real data
+
+CampusMatch ships with **23 real engineering colleges** in Coimbatore, Chennai, Bengaluru and Hyderabad, built from
+each college's own **NIRF 2025** filing: graduates, students placed and median salary for three batches. Every figure
+links back to the government PDF it came from. NIRF publishes college-wide figures, not branch-wise ones, so the app
+estimates the matching share for each role and says so on screen. See [docs/DATASET.md](docs/DATASET.md) for sources
+and caveats. A fictional branch-wise dataset is included for demos (`campusmatch.dataset: demo`).
+
+## Features
+
+- **Sign in and accounts** for HR users, with JWT authentication and an admin role (Spring Security)
+- **Sentence-style search** by role, openings, city, radius and offered package
+- **Role to branch matching**: 13 roles, each with weights across 9 branches (CSE, IT, AI&DS, AI&ML, CSBS, ECE, EEE, MECH, CIVIL)
+- **Explainable 5-part score** with one sentence per part, so HR can defend the shortlist
+- **"Where your offer lands" curve**: what share of students in the matching branches were paid less than your offer,
+  with a slider that re-scores the campus as you change the offer
+- **Suggested offer** that would beat 60% of packages at that campus
+- **Hiring plan**: the fewest campuses to visit to fill all openings, and the shortfall if they can't
+- **Map** of campuses coloured by match
+- **College page** with branch-wise results and a 3-year placement and package trend
+- **Shortlist pipeline**: Shortlisted, Contacted, Drive scheduled, Hired, Dropped, with notes, drive dates and CSV export
+- **Admin CSV import** for colleges and branch results, with row-level error reporting
+- REST API documented with **Swagger UI**, **Docker Compose** with PostgreSQL, **GitHub Actions** CI, unit and integration tests
+
+| College breakdown | Shortlist |
+|---|---|
+| ![College page](docs/screenshots/college.png) | ![Shortlist](docs/screenshots/shortlist.png) |
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Java 17, Spring Boot 3.5, Spring Web, Spring Data JPA (Hibernate), Spring Security with OAuth2 resource server (JWT), Bean Validation |
+| Database | H2 file database for development, PostgreSQL 16 with Docker |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, Leaflet maps, Recharts |
+| Tooling | Maven, JUnit 5, AssertJ, MockMvc, springdoc OpenAPI, Docker, GitHub Actions |
+
+## Open it in VS Code
+
+1. Install [Git](https://git-scm.com), [JDK 17+](https://adoptium.net), [Maven](https://maven.apache.org/download.cgi)
+   and [Node.js 20+](https://nodejs.org).
+2. In VS Code: **Ctrl+Shift+P**, then **Git: Clone**, paste `https://github.com/Pranava-M/campusmatch`, and pick a folder.
+3. Install the recommended extensions when VS Code asks (Java and Spring Boot packs).
+4. **Ctrl+Shift+B** runs the default build task, **Run everything**, which starts the backend and the frontend.
+   Run **Frontend: install** once first from **Terminal > Run Task**.
+5. To get the latest changes, click **Sync Changes** in the Source Control panel.
+
+## Run it locally
+
+You need **JDK 17 or newer**, **Maven 3.9+** and **Node.js 20+**.
+
+**1. Backend** (port 8080)
+
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+The first start creates `backend/data/` and loads the demo dataset. Swagger UI is at
+http://localhost:8080/swagger-ui.html.
+
+**2. Frontend** (port 5173), in a second terminal
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 and choose **Sign in to the demo**.
+
+| Demo account | Email | Password |
+|---|---|---|
+| HR user | `hr@demo.campusmatch.dev` | `Demo@1234` |
+| Admin (can import data) | `admin@demo.campusmatch.dev` | `Admin@1234` |
+
+To start again with a fresh database, stop the backend and delete `backend/data/`.
+
+**Run the tests**
+
+```bash
+cd backend && mvn test
+```
+
+### Run with Docker
+
+```bash
+docker compose up --build
+```
+
+This builds the React app into the Spring Boot jar, starts PostgreSQL, and serves everything at
+http://localhost:8080.
+
+## How the score works
+
+Only branches that fit the role count, each in proportion to its weight. For a Frontend Developer role,
+100 CSE graduates and 100 ECE graduates count as 100 + 50 = 150 relevant graduates.
+
+| Part | Points | How it is measured |
+|---|---|---|
+| Package competitiveness | 30 | Share of relevant-branch students paid less than your offer. 0 points at 20% or less, full points at 70% or more |
+| Placement strength | 25 | Weighted placement rate of relevant branches in the latest batch. 0 points at 40%, full at 95% |
+| Talent pool | 20 | Graduates likely to find your offer attractive, against the 10 per opening you need |
+| Placement trend | 10 | Change in placement rate from the oldest to the newest batch |
+| Institution quality | 15 | NIRF rank or NAAC grade, whichever scores higher |
+
+**Verdict.** 80+ is a strong match, 65+ good, 50+ fair, below 50 weak. If your offer beats fewer than 40% of
+packages, the campus is flagged as "offer below this campus's market" whatever the score.
+
+### The salary model
+
+Placement reports usually publish only the **median** and **average** package, not every salary. CampusMatch
+models packages as a log-normal distribution, which suits salaries because a few high offers stretch the right
+side. For a log-normal distribution:
+
+```
+average = median × e^(σ²/2)    so    σ = √(2 × ln(average / median))
+```
+
+With the median and σ, the share of students paid less than your offer is
+
+```
+Φ( (ln offer − ln median) / σ )
+```
+
+where Φ is the standard normal distribution. The same model gives the suggested offer: the package that beats
+60% of students. All of this is in `SalaryModel.java` and `Stats.java`, with tests.
+
+### The hiring plan
+
+Each campus's expected hires is the number of graduates who would find your offer attractive divided by 10
+(roughly 1 in 10 applies, clears the rounds and accepts). The planner visits the highest-scoring campuses
+first until the openings are covered, and reports any shortfall.
+
+## Project structure
+
+```
+backend/src/main/java/com/campusmatch/
+  scoring/    Plain Java, no Spring: ScoringEngine, SalaryModel, HiringPlanner, Stats, Branch
+  domain/     JPA entities and repositories: College, BranchStat, JobRole, City, AppUser, ShortlistEntry
+  search/     Search, college detail and lookup endpoints
+  shortlist/  Shortlist pipeline and CSV export
+  security/   JWT issuing and validation, login and registration
+  data/       CSV parsing, demo data seeding, admin import
+  web/        Error handling, OpenAPI config, React route forwarding
+backend/src/main/resources/data/   Demo dataset (CSV)
+frontend/src/
+  pages/       Landing, sign in, search, college, shortlist, admin
+  components/  OfferCurve, score bar, map, hiring sentence, layout
+tools/generate_demo_data.py        Regenerates the fictional demo dataset
+```
+
+The scoring package deliberately has no Spring or database dependency, so it can be unit tested in
+milliseconds and reused anywhere.
+
+## API
+
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| POST | `/api/auth/register` | anyone | Create an HR account, returns a JWT |
+| POST | `/api/auth/login` | anyone | Sign in, returns a JWT |
+| GET | `/api/auth/me` | signed in | Current user |
+| GET | `/api/meta/cities`, `/roles`, `/branches` | anyone | Lists for the search form |
+| POST | `/api/search` | signed in | Rank campuses for a role, city, radius, openings and offer |
+| GET | `/api/colleges/{id}?roleCode=&openings=&offerLpa=` | signed in | College details, branch results and score |
+| GET, POST | `/api/shortlist` | signed in | List or add shortlist entries |
+| PATCH, DELETE | `/api/shortlist/{id}` | owner | Change stage, notes or drive date; remove |
+| GET | `/api/shortlist/export` | signed in | Shortlist as CSV |
+| GET | `/api/admin/colleges` | admin | All colleges with data coverage |
+| POST | `/api/admin/import/colleges`, `/branch-stats` | admin | CSV upload |
+
+Errors use the standard problem-detail format, for example
+`{"status":404,"detail":"We don't have campus data for Mysuru yet"}`.
+
+## Adding data
+
+The real dataset and how to extend it are described in [docs/DATASET.md](docs/DATASET.md). Branch-wise figures from
+placement cells make the scores much sharper. Sign in as the admin, open **Campus data**, and upload two CSV files:
+
+```
+colleges.csv
+code,name,city,state,latitude,longitude,naacGrade,nirfRank,institutionType,established
+
+branch_stats.csv
+collegeCode,branch,year,graduating,placed,medianLpa,averageLpa,highestLpa,higherStudies,source
+```
+
+`branch` is CSE, IT, AI&DS, AI&ML, CSBS, ECE, EEE, MECH, CIVIL, or ALL_UG for college-wide figures.
+Only `collegeCode` to `medianLpa` are required. Put the URL of the document each figure came from in `source`.
+
+## Limitations
+
+- The score is only as good as the data. NIRF figures are self-reported by colleges and college-wide.
+- The log-normal model is an approximation built from two numbers. With full salary lists you could replace
+  it with the real distribution.
+- Branch weights and score thresholds are sensible defaults, not learned from hiring outcomes.
+- The JWT is stored in the browser's local storage for simplicity. A production app would use an HttpOnly
+  cookie or short-lived tokens with refresh.

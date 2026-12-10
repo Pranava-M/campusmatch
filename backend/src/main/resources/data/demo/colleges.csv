@@ -1,0 +1,37 @@
+code,name,city,state,latitude,longitude,naacGrade,nirfRank,institutionType,established
+COI01,Banyan Institute of Technology,Coimbatore,Tamil Nadu,10.93147,76.85668,B+,,Private,1978
+COI02,Silverline College of Engineering,Coimbatore,Tamil Nadu,11.12101,76.92732,A++,68,Autonomous,1997
+COI03,Westgate Engineering College,Coimbatore,Tamil Nadu,10.71609,76.9856,B+,,Private,2002
+COI04,Nilgiri Foothills Institute of Technology,Coimbatore,Tamil Nadu,11.1271,76.89899,A+,,Private,1979
+COI05,Orchid Valley College of Engineering,Coimbatore,Tamil Nadu,11.12644,77.12717,A,,Private,1991
+COI06,Mill City Institute of Technology,Coimbatore,Tamil Nadu,10.9233,76.94295,B++,,Private,2005
+COI07,Sunpeak University of Engineering,Coimbatore,Tamil Nadu,11.04493,76.88303,A+,119,Deemed university,1995
+COI08,Riverbend College of Technology,Coimbatore,Tamil Nadu,10.79331,77.05492,B+,,Private,1992
+CHE01,Bayshore Institute of Technology,Chennai,Tamil Nadu,13.16849,80.22979,B++,,Affiliated,1997
+CHE02,Marina Coast College of Engineering,Chennai,Tamil Nadu,12.78967,80.34762,A,,Autonomous,1985
+CHE03,Lighthouse Engineering College,Chennai,Tamil Nadu,13.03694,80.30452,A+,166,Private,1983
+CHE04,Coromandel Institute of Science and Technology,Chennai,Tamil Nadu,12.99469,80.25838,A+,169,Deemed university,1979
+CHE05,Harbourview University of Engineering,Chennai,Tamil Nadu,12.96792,80.04613,A,,Private,2002
+CHE06,Palmgrove College of Engineering,Chennai,Tamil Nadu,13.21151,80.29378,B+,,Private,2001
+CHE07,Southwind Institute of Technology,Chennai,Tamil Nadu,13.109,80.1398,B,,Affiliated,1982
+BEN01,Jacaranda Institute of Technology,Bengaluru,Karnataka,12.85272,77.6317,A,,Deemed university,2003
+BEN02,Lakeview College of Engineering,Bengaluru,Karnataka,13.19906,77.59897,B++,,Deemed university,1985
+BEN03,Hilltop University of Engineering,Bengaluru,Karnataka,12.7449,77.53567,A+,64,Private,2011
+BEN04,Silicon Plateau Institute of Technology,Bengaluru,Karnataka,12.93802,77.60092,A+,95,Deemed university,2004
+BEN05,Redwood College of Engineering,Bengaluru,Karnataka,13.01851,77.38707,B+,,Private,1995
+BEN06,Northstar Institute of Technology,Bengaluru,Karnataka,12.96502,77.4718,A+,180,Deemed university,1985
+BEN07,Granite Ridge Engineering College,Bengaluru,Karnataka,13.10718,77.62801,B,,Private,2011
+HYD01,Deccan Crest College of Engineering,Hyderabad,Telangana,17.46638,78.42324,A,,Private,1988
+HYD02,Rockgarden Institute of Technology,Hyderabad,Telangana,17.38783,78.56042,B++,,Private,1996
+HYD03,Lotus Pond Engineering College,Hyderabad,Telangana,17.36252,78.74579,A,,Deemed university,1980
+HYD04,Skyline University of Technology,Hyderabad,Telangana,17.3846,78.56409,B++,,Private,2012
+HYD05,Twin Lakes College of Engineering,Hyderabad,Telangana,17.41984,78.67847,A+,145,Autonomous,2012
+HYD06,Citadel Institute of Technology,Hyderabad,Telangana,17.51906,78.55304,A+,178,Private,2008
+HYD07,Pearlstone Institute of Technology,Hyderabad,Telangana,17.48228,78.33183,A++,163,Deemed university,1978
+PUN01,Western Ghats Institute of Technology,Pune,Maharashtra,18.46791,73.87065,B++,,Private,1992
+PUN02,Riverside College of Engineering,Pune,Maharashtra,18.35882,73.84132,B++,,Private,2007
+PUN03,Fort Hill Institute of Technology,Pune,Maharashtra,18.50806,73.71087,A,,Autonomous,1998
+PUN04,Monsoon Valley College of Engineering,Pune,Maharashtra,18.47645,74.01619,A,,Private,2002
+PUN05,Plateau University of Technology,Pune,Maharashtra,18.53389,73.90729,B+,,Private,1987
+PUN06,Bluebell Institute of Technology,Pune,Maharashtra,18.56647,73.81532,B+,,Private,1983
+PUN07,Kingfisher College of Engineering,Pune,Maharashtra,18.5042,73.71587,A++,150,Autonomous,1980

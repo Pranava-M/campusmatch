@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "CampusMatch backend (debug)",
+      "request": "launch",
+      "mainClass": "com.campusmatch.CampusMatchApplication",
+      "projectName": "campusmatch-backend",
+      "cwd": "${workspaceFolder}/backend"
+    }
+  ]
+}

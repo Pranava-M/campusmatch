@@ -1,0 +1,24 @@
+code,name,city,state,latitude,longitude,naacGrade,nirfRank,nirfRankLabel,institutionType,established,dataNote
+CBE-PSGCT,PSG College of Technology,Coimbatore,Tamil Nadu,11.0247,77.0028,,67,67,Autonomous college,,
+CBE-SKCET,Sri Krishna College of Engineering and Technology,Coimbatore,Tamil Nadu,10.9385,76.955,,100,100,Autonomous college,,
+CBE-CIT,Coimbatore Institute of Technology,Coimbatore,Tamil Nadu,11.0282,77.0273,,101,101-150,Autonomous college,,
+CBE-KCT,Kumaraguru College of Technology,Coimbatore,Tamil Nadu,11.0782,76.9886,,300,Ranked 2025,Autonomous college,,
+CBE-KITS,Karunya Institute of Technology and Sciences,Coimbatore,Tamil Nadu,10.937,76.744,,101,101-150,Deemed university,,
+CHE-IITM,Indian Institute of Technology Madras,Chennai,Tamil Nadu,12.9916,80.2336,,1,1,Institute of National Importance,,
+CHE-SRM,SRM Institute of Science and Technology,Chennai,Tamil Nadu,12.8231,80.0442,,14,14,Deemed university,,The filing covers all SRM IST campuses. The map shows Kattankulathur.
+CHE-ANNA,Anna University,Chennai,Tamil Nadu,13.011,80.2354,,20,20,State university,,"University departments in Chennai (CEG, ACT and MIT campuses)."
+CHE-SIMATS,Saveetha Institute of Medical and Technical Sciences,Chennai,Tamil Nadu,13.027,80.017,,45,45,Deemed university,,
+CHE-SSN,Sri Sivasubramaniya Nadar College of Engineering,Chennai,Tamil Nadu,12.7516,80.196,,47,47,Autonomous college,,"Campus at Kalavakkam, south of Chennai."
+CHE-SIST,Sathyabama Institute of Science and Technology,Chennai,Tamil Nadu,12.8727,80.2219,,67,67,Deemed university,,
+CHE-VELTECH,Vel Tech Rangarajan Dr. Sagunthala R&D Institute of Science and Technology,Chennai,Tamil Nadu,13.1745,80.0978,,87,87,Deemed university,,
+CHE-REC,Rajalakshmi Engineering College,Chennai,Tamil Nadu,13.008,80.004,,101,101-150,Autonomous college,,
+BLR-MSRIT,M. S. Ramaiah Institute of Technology,Bengaluru,Karnataka,13.0306,77.5649,,75,75,Autonomous college,,
+BLR-CHRIST,Christ University,Bengaluru,Karnataka,12.864,77.438,,76,76,Deemed university,,Engineering is at the Kengeri campus.
+BLR-JAIN,Jain University,Bengaluru,Karnataka,12.6425,77.4405,,84,84,Deemed university,,"Engineering is at Jain Global Campus, Kanakapura Road."
+BLR-RVCE,R. V. College of Engineering,Bengaluru,Karnataka,12.9237,77.4987,,101,101-150,Autonomous college,,
+BLR-PES,PES University,Bengaluru,Karnataka,12.9345,77.5345,,101,101-150,Private university,,
+HYD-IITH,Indian Institute of Technology Hyderabad,Hyderabad,Telangana,17.5934,78.123,,7,7,Institute of National Importance,,"Campus at Kandi, Sangareddy, about 45 km from the city centre."
+HYD-IIITH,International Institute of Information Technology Hyderabad,Hyderabad,Telangana,17.4455,78.3489,,38,38,Deemed university,,
+HYD-JNTUH,Jawaharlal Nehru Technological University Hyderabad,Hyderabad,Telangana,17.4933,78.3915,,94,94,State university,,
+HYD-CBIT,Chaitanya Bharathi Institute of Technology,Hyderabad,Telangana,17.3918,78.3194,,300,Ranked 2025,Autonomous college,,
+HYD-VNR,VNR Vignana Jyothi Institute of Engineering and Technology,Hyderabad,Telangana,17.5401,78.387,,300,Ranked 2025,Autonomous college,,

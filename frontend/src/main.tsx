@@ -1,0 +1,36 @@
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/public-sans";
+import "./index.css";
+import { StrictMode, lazy } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider, RequireAuth } from "./auth";
+import AppLayout from "./components/AppLayout";
+import { LoginPage, RegisterPage } from "./pages/AuthPages";
+import LandingPage from "./pages/LandingPage";
+const ShortlistPage = lazy(() => import("./pages/ShortlistPage"));
+const SearchPage = lazy(() => import("./pages/SearchPage"));
+const CollegePage = lazy(() => import("./pages/CollegePage"));
+const AdminPage = lazy(() => import("./pages/AdminPage"));
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/app" element={<RequireAuth><AppLayout /></RequireAuth>}>
+            <Route index element={<Navigate to="search" replace />} />
+            <Route path="search" element={<SearchPage />} />
+            <Route path="colleges/:id" element={<CollegePage />} />
+            <Route path="shortlist" element={<ShortlistPage />} />
+            <Route path="admin" element={<RequireAuth admin><AdminPage /></RequireAuth>} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  </StrictMode>,
+);

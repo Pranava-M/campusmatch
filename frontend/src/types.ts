@@ -1,0 +1,185 @@
+// Mirrors the JSON returned by the Spring Boot API.
+
+export type Verdict = "STRONG" | "GOOD" | "FAIR" | "WEAK" | "OFFER_BELOW_MARKET" | "NO_PIPELINE";
+export type PartKey = "package" | "placement" | "talent" | "trend" | "quality";
+
+export interface User {
+  id: number;
+  email: string;
+  fullName: string;
+  companyName: string;
+  role: "HR" | "ADMIN";
+}
+
+export interface City {
+  name: string;
+  state: string;
+  latitude: number;
+  longitude: number;
+  colleges: number;
+}
+
+export interface Role {
+  code: string;
+  name: string;
+  category: string;
+  skills: string[];
+  branchWeights: Record<string, number>;
+}
+
+export interface ScoreComponent {
+  key: PartKey;
+  label: string;
+  points: number;
+  maxPoints: number;
+  explanation: string;
+}
+
+export interface BranchFit {
+  branch: string;
+  shortName: string;
+  weight: number;
+  graduating: number;
+  placed: number;
+  placementPercent: number;
+  medianLpa: number;
+  averageLpa: number;
+  highestLpa: number;
+}
+
+export interface YearPoint {
+  year: number;
+  placementPercent: number;
+  medianLpa: number;
+}
+
+export interface CampusScore {
+  collegeId: number;
+  name: string;
+  city: string;
+  latitude: number;
+  longitude: number;
+  distanceKm: number;
+  naacGrade: string | null;
+  nirfRank: number | null;
+  score: number;
+  verdict: Verdict;
+  verdictLabel: string;
+  components: ScoreComponent[];
+  latestYear: number;
+  relevantGraduates: number;
+  placementPercent: number;
+  medianLpa: number;
+  averageLpa: number;
+  salarySigma: number;
+  offerPercentile: number;
+  reachableCandidates: number;
+  expectedHires: number;
+  suggestedOfferLpa: number;
+  branches: BranchFit[];
+  trend: YearPoint[];
+  insights: string[];
+}
+
+export interface PlanStop {
+  collegeId: number;
+  name: string;
+  score: number;
+  expectedHires: number;
+}
+
+export interface HiringPlan {
+  openings: number;
+  covered: number;
+  shortfall: number;
+  stops: PlanStop[];
+  summary: string;
+}
+
+export interface SearchRequest {
+  city: string;
+  radiusKm: number;
+  roleCode: string;
+  openings: number;
+  offerLpa: number;
+}
+
+export interface SearchResponse {
+  city: string;
+  state: string;
+  centerLatitude: number;
+  centerLongitude: number;
+  radiusKm: number;
+  role: Role;
+  openings: number;
+  offerLpa: number;
+  collegesFound: number;
+  results: CampusScore[];
+  plan: HiringPlan;
+}
+
+export interface BranchYear {
+  branch: string;
+  year: number;
+  graduating: number;
+  placed: number;
+  medianLpa: number;
+  averageLpa: number;
+  highestLpa: number;
+}
+
+export interface CollegeInfo {
+  id: number;
+  code: string;
+  name: string;
+  city: string;
+  state: string;
+  latitude: number;
+  longitude: number;
+  naacGrade: string | null;
+  nirfRank: number | null;
+  institutionType: string | null;
+  established: number | null;
+}
+
+export interface CollegeDetail {
+  college: CollegeInfo;
+  stats: BranchYear[];
+  score: CampusScore | null;
+}
+
+export type ShortlistStatus = "SHORTLISTED" | "CONTACTED" | "DRIVE_SCHEDULED" | "HIRED" | "DROPPED";
+
+export interface ShortlistItem {
+  id: number;
+  collegeId: number;
+  collegeName: string;
+  city: string;
+  roleCode: string;
+  roleName: string;
+  openings: number;
+  offerLpa: number;
+  score: number;
+  status: ShortlistStatus;
+  notes: string | null;
+  driveDate: string | null;
+  updatedAt: string;
+}
+
+export interface ImportResult {
+  rowsRead: number;
+  created: number;
+  updated: number;
+  errors: string[];
+}
+
+export interface AdminCollege {
+  id: number;
+  code: string;
+  name: string;
+  city: string;
+  naacGrade: string | null;
+  nirfRank: number | null;
+  branches: number;
+  latestYear: number;
+}
