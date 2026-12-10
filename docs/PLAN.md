@@ -1,49 +1,48 @@
-# Your 4-week plan
+# Project plan and status
 
-The app works end to end. The month is for making it yours: understanding every layer, loading real data,
-adding one feature you designed, and shipping it. That is what interviewers and project reviewers look for.
+## Done
 
-## Week 1: Run it and understand it
+- Spring Boot backend: JWT sign-in, search, scoring engine, hiring planner, shortlist pipeline, admin CSV import,
+  Swagger UI, H2 for development and PostgreSQL with Docker
+- Real dataset: 29 engineering colleges in Coimbatore, Chennai, Bengaluru and Hyderabad from NIRF 2025 filings, each
+  figure linked to its PDF (`tools/build_nirf_dataset.py`, `docs/DATASET.md`)
+- Flyway migrations (`backend/src/main/resources/db/migration`); Hibernate only validates the schema
+- React frontend: landing page with the 3D campus scene, sentence search, map and 3D views, college page with the
+  offer curve, shortlist board with drag and drop
+- Compare page (two or three campuses side by side) and a printable A4 hiring report (save as PDF)
+- Tests: 28 backend tests (scoring, salary model, planner, CSV, API integration) and 10 frontend tests (Vitest),
+  run by GitHub Actions on every push
+- VS Code tasks for running and testing both halves, a Windows launcher that finds or downloads a JDK
 
-- Run the backend and frontend. Run `mvn test` and read every test.
-- Read the code in this order: `ScoringEngine` and `SalaryModel`, then `SearchService`, then `SecurityConfig`
-  and `TokenService`, then the entities, then `SearchPage.tsx` and `CollegePage.tsx`.
-- Change one scoring weight, predict what will happen, and check in the app.
-- Explain out loud, without notes: how a JWT request is authenticated, why the scoring package has no Spring
-  code, and how σ comes from the median and average.
-- Push it to GitHub with a clean history (one commit per meaningful change from here on).
+## Left for you
 
-## Week 2: Real data
+These need your accounts, your voice or your judgement, so they are yours to do.
 
-- Pick one city (Coimbatore is a good start) and 10 to 15 colleges.
-- Collect NIRF figures and any branch-wise reports from placement cells. Record the source and date.
-- Import them through the admin page. Fix whatever breaks.
-- Add Flyway migrations instead of `ddl-auto=update` (a strong resume point).
-- Add a `source` and `sourceYear` column to branch results and show it on the college page.
+1. **Deploy.** Create accounts on Render (or Railway) and Neon (free PostgreSQL). Deploy the Docker image with
+   the `postgres` profile and set `DB_URL`, `DB_USER`, `DB_PASSWORD` and a long random `JWT_SECRET`.
+   Set `CAMPUSMATCH_SEED_DEMO_DATA=false` once real HR users exist, so the demo accounts are not created.
+2. **Branch-wise data.** NIRF only has college-wide numbers. Ask two or three placement cells (start with your
+   own college) for branch-wise placed counts and medians and import them on the admin page. This is what makes
+   the role matching precise, and it is a strong story for interviews.
+3. **NAAC grades.** The `naacGrade` column is empty. Fill it from each college's latest NAAC certificate, never
+   from memory.
+4. **Demo video and report.** Record a 3-minute walkthrough: search, compare, report, shortlist. Write the project
+   report: problem, design, scoring model, data sources, testing, results.
+5. **One feature of your own**, with tests. Ideas: placement officer contacts with a drafted outreach email,
+   Redis caching of searches, an admin editor for role-to-branch weights, refresh tokens in an HttpOnly cookie
+   instead of the token in localStorage.
 
-## Week 3: One feature of your own
+## Before an interview
 
-Pick one and build it fully, with tests:
-
-- **Compare page**: two or three campuses side by side.
-- **Campus contacts**: placement officer name, email and phone per college, plus a drafted outreach email.
-- **PDF report** of the hiring plan for the hiring manager.
-- **Skill data**: count of students with React or Java certifications per branch, used in the talent score.
-- **Caching** of search results with Spring Cache and Redis.
-- **Admin editor** for role to branch weights.
-
-## Week 4: Ship it
-
-- Deploy: the Docker image on Render or Railway, with a managed PostgreSQL (Neon or Supabase).
-- Set a real `JWT_SECRET`. Turn off demo seeding in production.
-- Retake the README screenshots on your laptop so the map tiles show.
-- Record a 3-minute demo video. Write the project report (problem, design, scoring model, testing, results).
-
-## For interviews
+Read the code in this order and be able to explain each part without notes: `ScoringEngine` and `SalaryModel`,
+`SearchService`, `SecurityConfig` and `TokenService`, the entities and `V1__initial_schema.sql`, then
+`SearchPage.tsx`, `CollegePage.tsx` and `ComparePage.tsx`. Change one scoring weight, predict what will happen, and
+check it in the app.
 
 **Resume line.** Built CampusMatch, a full-stack campus hiring decision tool (Spring Boot, Spring Security JWT,
-JPA, PostgreSQL, React, TypeScript) that ranks colleges for a role using branch-weighted placement data and a
-log-normal salary model; includes hiring-plan optimisation, CSV data import, Docker and CI.
+JPA, Flyway, PostgreSQL, React, TypeScript, Three.js) that ranks 29 real colleges from NIRF 2025 data for a role
+using branch-weighted placement figures and a log-normal salary model; includes a hiring-plan optimiser, campus
+comparison, PDF reports, Docker and CI with 38 automated tests.
 
 **Questions to be ready for**
 
@@ -52,4 +51,8 @@ log-normal salary model; includes hiring-plan optimisation, CSV data import, Doc
   needs to see why a campus ranked where it did.
 - How do you avoid N+1 queries in search? All branch results for nearby colleges load in one `IN` query.
 - How is the radius search done? A bounding-box query in the database, then the exact great-circle distance in Java.
+- Why Flyway and not `ddl-auto=update`? Every schema change is a reviewed, versioned SQL file that runs the same
+  way on every database; Hibernate's update can't rename or drop safely and leaves no history.
+- Why does the browser compute the offer percentile too? So the curve and slider respond instantly; a test checks
+  the TypeScript model gives the same answer as the Java one.
 - What would you change at scale? Spatial index (PostGIS), caching, pagination, refresh tokens.

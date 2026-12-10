@@ -90,7 +90,7 @@ export default function LandingPage() {
             <motion.span className="block" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}>
               <span className="font-semibold text-ink-soft">&ldquo;We need </span>
-              <Slot k={`r${index}`}>{`${scene.openings} ${scene.role.toLowerCase()}s`}</Slot>
+              <Slot k={`r${index}`}>{`${scene.openings} ${casualRole(scene.role)}s`}</Slot>
               <span className="font-semibold text-ink-soft"> near </span>
               <Slot k={`c${index}`}>{scene.city}</Slot>
               <span className="font-semibold text-ink-soft"> at </span>
@@ -370,4 +370,9 @@ function FitList({ role, rows }: { role: string; rows: readonly (readonly [strin
       </ul>
     </div>
   );
+}
+
+/** "Java Backend Developer" -> "Java backend developer"; names and acronyms keep their case. */
+function casualRole(role: string) {
+  return role.split(" ").map((w) => /^(Java|[A-Z]{2,}|DevOps)$/.test(w) ? w : w.toLowerCase()).join(" ");
 }

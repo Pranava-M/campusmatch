@@ -31,14 +31,19 @@ and caveats. A fictional branch-wise dataset is included for demos (`campusmatch
   with a slider that re-scores the campus as you change the offer
 - **Suggested offer** that would beat 60% of packages at that campus
 - **Hiring plan**: the fewest campuses to visit to fill all openings, and the shortfall if they can't
-- **Map** of campuses coloured by match
+- **Map and 3D view** of campuses coloured by match
+- **Compare** two or three campuses side by side, with the best value in each row marked
+- **Hiring report**: a one-page A4 report with the plan, the ranking and the NIRF sources, saved as PDF from the browser
 - **College page** with branch-wise results and a 3-year placement and package trend
 - **Shortlist pipeline**: Shortlisted, Contacted, Drive scheduled, Hired, Dropped, with notes, drive dates and CSV export
 - **Admin CSV import** for colleges and branch results, with row-level error reporting
-- REST API documented with **Swagger UI**, **Docker Compose** with PostgreSQL, **GitHub Actions** CI, unit and integration tests
+- **Flyway** database migrations, REST API documented with **Swagger UI**, **Docker Compose** with PostgreSQL,
+  **GitHub Actions** CI, backend tests (JUnit, MockMvc) and frontend tests (Vitest, Testing Library)
 
-| College breakdown | Shortlist |
+| Compare campuses | Hiring report |
 |---|---|
+| ![Compare page](docs/screenshots/compare.png) | ![Hiring report](docs/screenshots/report.png) |
+| **College breakdown** | **Shortlist** |
 | ![College page](docs/screenshots/college.png) | ![Shortlist](docs/screenshots/shortlist.png) |
 
 ## Tech stack
@@ -46,9 +51,9 @@ and caveats. A fictional branch-wise dataset is included for demos (`campusmatch
 | Layer | Technology |
 |---|---|
 | Backend | Java 17, Spring Boot 3.5, Spring Web, Spring Data JPA (Hibernate), Spring Security with OAuth2 resource server (JWT), Bean Validation |
-| Database | H2 file database for development, PostgreSQL 16 with Docker |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, Leaflet maps, Recharts |
-| Tooling | Maven, JUnit 5, AssertJ, MockMvc, springdoc OpenAPI, Docker, GitHub Actions |
+| Database | H2 file database for development, PostgreSQL 16 with Docker, schema managed by Flyway |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, Motion, Three.js (React Three Fiber), Leaflet maps, Recharts |
+| Tooling | Maven, JUnit 5, AssertJ, MockMvc, Vitest, Testing Library, springdoc OpenAPI, Docker, GitHub Actions |
 
 ## Where everything is
 
@@ -56,7 +61,7 @@ and caveats. A fictional branch-wise dataset is included for demos (`campusmatch
 |---|---|
 | Dataset (real colleges) | `backend/src/main/resources/data/real/` (`colleges.csv`, `branch_stats.csv`, `cities.csv`), built by `tools/build_nirf_dataset.py` |
 | Job roles and branch weights | `backend/src/main/resources/data/roles.csv` |
-| Database (H2 file) | `backend/data/campusmatch.mv.db`, created on first run. Browse it at http://localhost:8080/h2-console with JDBC URL `jdbc:h2:file:./data/campusmatch`, user `sa`, empty password |
+| Database (H2 file) | `backend/data/campusmatch.mv.db`, created on first run. Tables come from `backend/src/main/resources/db/migration/` (Flyway); the CSV data is loaded or refreshed on every start. Browse it at http://localhost:8080/h2-console with JDBC URL `jdbc:h2:file:./data/campusmatch`, user `sa`, empty password |
 | Backend (Spring Boot) | `backend/src/main/java/com/campusmatch/`, runs on http://localhost:8080 |
 | Frontend (React) | `frontend/src/`, runs on http://localhost:5173 |
 | API docs | http://localhost:8080/swagger-ui.html |

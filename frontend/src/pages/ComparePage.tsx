@@ -76,7 +76,7 @@ export default function ComparePage() {
                     className="card p-5">
                     <Link to={`/app/colleges/${d.college.id}?role=${roleCode}&openings=${openings}&offer=${offer}`}
                       className="font-semibold leading-snug hover:text-lapis">{d.college.name}</Link>
-                    <p className="text-sm text-muted">{d.college.city}{d.college.nirfRankLabel ? `, NIRF ${d.college.nirfRankLabel}` : ""}</p>
+                    <p className="text-sm text-muted">{d.college.city}{rankText(d.college.nirfRankLabel)}</p>
                     <p className="mt-3 font-display text-[3rem] leading-none font-bold"><CountUp value={d.score.score} /></p>
                     <div className="mt-2"><VerdictTag verdict={d.score.verdict} label={d.score.verdictLabel} /></div>
                     <div className="mt-4"><ScoreBar components={d.score.components} delay={0.2 + i * 0.1} /></div>
@@ -111,7 +111,7 @@ export default function ComparePage() {
               );
             })}
             <tr>
-              <td className="py-3 pr-2 text-sm text-ink-soft">Strongest point</td>
+              <td className="py-3 pr-2 text-sm text-ink-soft">What stands out</td>
               {details.map((d) => <td key={d.college.id} className="border-t border-line-soft py-3 text-sm">{d.score.insights[0]}</td>)}
             </tr>
             <tr>
@@ -131,6 +131,11 @@ export default function ComparePage() {
       </div>
     </div>
   );
+}
+
+function rankText(label: string | null) {
+  if (!label) return "";
+  return /^\d+$/.test(label) ? `, NIRF #${label}` : label.includes("-") ? `, NIRF ${label}` : `, ${label}`;
 }
 
 function Cell({ best, children }: { best: boolean; children: ReactNode }) {

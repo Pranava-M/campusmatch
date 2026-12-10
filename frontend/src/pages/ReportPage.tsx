@@ -81,7 +81,7 @@ export default function ReportPage() {
 
         <section className="mt-7">
           <h2 className="text-lg font-bold">Ranked campuses within {result.radiusKm} km</h2>
-          <table className="mt-3 w-full text-sm num">
+          <table className="mt-3 w-full text-sm num [&_td]:whitespace-nowrap [&_td:nth-child(2)]:whitespace-normal">
             <thead>
               <tr className="border-b border-ink text-left">
                 <th className="py-2 pr-2">#</th>
