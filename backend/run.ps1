@@ -82,6 +82,19 @@ $env:JAVA_HOME = $jdk
 Write-Host "Using JDK: $jdk" -ForegroundColor Cyan
 & (Join-Path $jdk 'bin\java.exe') -version
 
-$goals = if ($args.Count -gt 0) { $args } else { @('spring-boot:run') }
-& .\mvnw.cmd -e @goals
+if ($args.Count -gt 0) {
+    # e.g. .\run.ps1 test
+    & .\mvnw.cmd -e $args
+    exit $LASTEXITCODE
+}
+
+# Build the app (tests are run separately with ".\run.ps1 test"), then start the jar.
+Write-Host 'Building the backend...' -ForegroundColor Cyan
+& .\mvnw.cmd -e -DskipTests package
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+$jar = Get-ChildItem 'target' -Filter 'campusmatch-backend-*.jar' |
+    Where-Object { $_.Name -notlike '*.original' } | Select-Object -First 1
+Write-Host "Starting $($jar.Name) on http://localhost:8080 ..." -ForegroundColor Cyan
+& (Join-Path $jdk 'bin\java.exe') '-Dnet.bytebuddy.experimental=true' -jar $jar.FullName
 exit $LASTEXITCODE
