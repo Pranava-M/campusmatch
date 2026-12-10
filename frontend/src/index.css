@@ -182,3 +182,12 @@
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }
 }
+
+/* Hiring report: the print dialog's "Save as PDF" gives a clean A4 document */
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+  .no-print { display: none !important; }
+  body { background: white; }
+  .break-inside-avoid { break-inside: avoid; }
+  tr { break-inside: avoid; }
+}

@@ -1,7 +1,7 @@
-import { Box, Check, Map as MapIcon, Plus } from "lucide-react";
+import { Box, Check, Columns3, FileText, Map as MapIcon, Plus } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import CampusMap from "../components/CampusMap";
 import HiringSentence from "../components/HiringSentence";
@@ -47,6 +47,8 @@ export default function SearchPage() {
   const [sort, setSort] = useState<Sort>("score");
   const rowRefs = useRef(new Map<number, HTMLElement>());
   const [view, setView] = useState<"map" | "3d">("map");
+  const [picked, setPicked] = useState<number[]>([]);
+  const navigate = useNavigate();
   const toast = useToast();
 
   useEffect(() => {
@@ -87,6 +89,14 @@ export default function SearchPage() {
     } catch (e) {
       toast((e as Error).message, "error");
     }
+  }
+
+  function togglePick(id: number) {
+    setPicked((p) => p.includes(id) ? p.filter((x) => x !== id) : p.length >= 3 ? [...p.slice(1), id] : [...p, id]);
+  }
+
+  function hiringQuery(req: SearchRequest) {
+    return `role=${req.roleCode}&openings=${req.openings}&offer=${req.offerLpa}`;
   }
 
   function focusRow(id: number) {
@@ -151,6 +161,9 @@ export default function SearchPage() {
                 {result.collegesFound} {result.collegesFound === 1 ? "campus" : "campuses"} within {result.radiusKm} km
                 of {result.city}
               </h1>
+              <div className="flex flex-wrap items-center gap-3">
+              <Link to={`/app/report?city=${encodeURIComponent(request.city)}&radius=${request.radiusKm}&${hiringQuery(request)}`}
+                className="btn btn-quiet py-1.5 text-sm"><FileText size={15} /> Hiring report</Link>
               <label className="flex items-center gap-2 text-sm text-ink-soft">
                 Sort by
                 <select className="field w-auto py-1.5" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
@@ -159,6 +172,7 @@ export default function SearchPage() {
                   <option value="median">Median package</option>
                 </select>
               </label>
+              </div>
             </div>
 
             {sorted.length === 0 && (
@@ -176,11 +190,29 @@ export default function SearchPage() {
                   className={`card p-5 transition-[border-color] ${activeId === c.collegeId ? "border-lapis" : ""}`}
                   onMouseEnter={() => setActiveId(c.collegeId)}>
                   <ResultRow rank={i + 1} c={c} request={request}
-                    listed={onList.has(`${c.collegeId}-${request.roleCode}`)} onShortlist={() => shortlist(c)} />
+                    listed={onList.has(`${c.collegeId}-${request.roleCode}`)} onShortlist={() => shortlist(c)}
+                    picked={picked.includes(c.collegeId)} onPick={() => togglePick(c.collegeId)} />
                 </motion.li>
               ))}
             </motion.ol>
           </section>
+
+          <AnimatePresence>
+            {picked.length > 0 && (
+              <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                className="fixed inset-x-0 bottom-5 z-[500] mx-auto flex w-fit items-center gap-4 rounded-lg bg-ink px-5 py-3 text-paper shadow-xl">
+                <span className="text-sm">
+                  {picked.length === 1 ? "Pick one or two more campuses to compare" : `${picked.length} campuses picked`}
+                </span>
+                <button className="text-sm text-paper/70 hover:text-paper" onClick={() => setPicked([])}>Clear</button>
+                <button className="btn bg-marigold py-1.5 text-sm text-ink hover:bg-marigold/90" disabled={picked.length < 2}
+                  onClick={() => navigate(`/app/compare?ids=${picked.join(",")}&${hiringQuery(request)}`)}>
+                  <Columns3 size={15} /> Compare
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <aside className="space-y-5 xl:sticky xl:top-6 xl:self-start">
             <PlanCard result={result} request={request} />
@@ -230,8 +262,9 @@ export default function SearchPage() {
   );
 }
 
-function ResultRow({ rank, c, request, listed, onShortlist }: {
+function ResultRow({ rank, c, request, listed, onShortlist, picked, onPick }: {
   rank: number; c: CampusScore; request: SearchRequest; listed: boolean; onShortlist: () => void;
+  picked: boolean; onPick: () => void;
 }) {
   const noPipeline = c.verdict === "NO_PIPELINE";
   return (
@@ -243,7 +276,7 @@ function ResultRow({ rank, c, request, listed, onShortlist }: {
         </h2>
         <p className="text-sm text-muted">
           {km(c.distanceKm)} from the centre{c.naacGrade ? `, NAAC ${c.naacGrade}` : ""}
-          {c.nirfRank && c.nirfRank < 300 ? `, NIRF ${c.nirfRank > 100 ? `${c.nirfRank}+` : `#${c.nirfRank}`}` : ""}
+          {c.nirfRank && c.nirfRank < 300 ? `, NIRF ${c.nirfRank > 100 ? `${c.nirfRank}-${c.nirfRank + 49}` : `#${c.nirfRank}`}` : ""}
           {c.dataLevel === "COLLEGE" && (
             <span className="ml-2 rounded bg-line-soft px-1.5 py-0.5 text-[0.75rem] text-ink-soft">College-wide data</span>
           )}
@@ -266,6 +299,9 @@ function ResultRow({ rank, c, request, listed, onShortlist }: {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-ink-soft">{c.insights[0]}</p>
             <div className="flex gap-2">
+              <label className={`btn btn-quiet cursor-pointer py-1.5 text-sm ${picked ? "border-lapis text-lapis" : ""}`}>
+                <input type="checkbox" className="accent-lapis" checked={picked} onChange={onPick} /> Compare
+              </label>
               <Link to={detailLink(c.collegeId, request)} className="btn btn-quiet py-1.5 text-sm">See breakdown</Link>
               <button className="btn btn-quiet py-1.5 text-sm" onClick={onShortlist} disabled={listed}>
                 {listed ? <><Check size={15} /> On shortlist</> : <><Plus size={15} /> Shortlist</>}

@@ -47,6 +47,16 @@
       "problemMatcher": []
     },
     {
+      "label": "Frontend: test",
+      "type": "shell",
+      "command": "npm test",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
       "label": "Run everything",
       "dependsOn": [
         "Backend: run",

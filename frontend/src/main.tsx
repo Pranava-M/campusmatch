@@ -1,7 +1,7 @@
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/public-sans";
 import "./index.css";
-import { StrictMode, lazy } from "react";
+import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, RequireAuth } from "./auth";
@@ -14,6 +14,8 @@ const ShortlistPage = lazy(() => import("./pages/ShortlistPage"));
 const SearchPage = lazy(() => import("./pages/SearchPage"));
 const CollegePage = lazy(() => import("./pages/CollegePage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
+const ComparePage = lazy(() => import("./pages/ComparePage"));
+const ReportPage = lazy(() => import("./pages/ReportPage"));
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -30,8 +32,10 @@ createRoot(document.getElementById("root")!).render(
             <Route path="search" element={<SearchPage />} />
             <Route path="colleges/:id" element={<CollegePage />} />
             <Route path="shortlist" element={<ShortlistPage />} />
+            <Route path="compare" element={<ComparePage />} />
             <Route path="admin" element={<RequireAuth admin><AdminPage /></RequireAuth>} />
           </Route>
+          <Route path="/app/report" element={<RequireAuth><Suspense fallback={null}><ReportPage /></Suspense></RequireAuth>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
