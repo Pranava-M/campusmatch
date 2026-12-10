@@ -50,14 +50,26 @@ and caveats. A fictional branch-wise dataset is included for demos (`campusmatch
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, Leaflet maps, Recharts |
 | Tooling | Maven, JUnit 5, AssertJ, MockMvc, springdoc OpenAPI, Docker, GitHub Actions |
 
+## Where everything is
+
+| What | Where |
+|---|---|
+| Dataset (real colleges) | `backend/src/main/resources/data/real/` (`colleges.csv`, `branch_stats.csv`, `cities.csv`), built by `tools/build_nirf_dataset.py` |
+| Job roles and branch weights | `backend/src/main/resources/data/roles.csv` |
+| Database (H2 file) | `backend/data/campusmatch.mv.db`, created on first run. Browse it at http://localhost:8080/h2-console with JDBC URL `jdbc:h2:file:./data/campusmatch`, user `sa`, empty password |
+| Backend (Spring Boot) | `backend/src/main/java/com/campusmatch/`, runs on http://localhost:8080 |
+| Frontend (React) | `frontend/src/`, runs on http://localhost:5173 |
+| API docs | http://localhost:8080/swagger-ui.html |
+
 ## Open it in VS Code
 
 1. Install [Git](https://git-scm.com), [JDK 17+](https://adoptium.net) (tick "Set JAVA_HOME") and
    [Node.js 20+](https://nodejs.org).
 2. In VS Code: **Ctrl+Shift+P**, then **Git: Clone**, paste `https://github.com/Pranava-M/campusmatch`, and pick a folder.
 3. Install the recommended extensions when VS Code asks (Java and Spring Boot packs).
-4. **Ctrl+Shift+B** runs the default build task, **Run everything**, which starts the backend and the frontend.
-   Run **Frontend: install** once first from **Terminal > Run Task**.
+4. **Terminal > Run Task > Frontend: install** once, then **Ctrl+Shift+B** (**Run everything**) starts the backend and the
+   frontend. On Windows the backend launcher (`backend/run.ps1`) finds a JDK 17-25 by itself, or downloads a portable
+   Java 21 the first time.
 5. To get the latest changes, click **Sync Changes** in the Source Control panel.
 
 ## Run it locally

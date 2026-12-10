@@ -64,7 +64,7 @@ export function LoginPage() {
         <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Signing in" : "Sign in"}</button>
       </form>
       <div className="mt-5 border-t border-line-soft pt-5">
-        <p className="text-sm text-ink-soft">Exploring? Use the demo HR account with fictional colleges.</p>
+        <p className="text-sm text-ink-soft">Exploring? Use the demo HR account. College data is real, from NIRF 2025 filings.</p>
         <button className="btn btn-quiet mt-3 w-full" disabled={busy} onClick={(e) => submit(e, true)}>
           Sign in to the demo
         </button>
