@@ -52,8 +52,8 @@ and caveats. A fictional branch-wise dataset is included for demos (`campusmatch
 
 ## Open it in VS Code
 
-1. Install [Git](https://git-scm.com), [JDK 17+](https://adoptium.net), [Maven](https://maven.apache.org/download.cgi)
-   and [Node.js 20+](https://nodejs.org).
+1. Install [Git](https://git-scm.com), [JDK 17+](https://adoptium.net) (tick "Set JAVA_HOME") and
+   [Node.js 20+](https://nodejs.org).
 2. In VS Code: **Ctrl+Shift+P**, then **Git: Clone**, paste `https://github.com/Pranava-M/campusmatch`, and pick a folder.
 3. Install the recommended extensions when VS Code asks (Java and Spring Boot packs).
 4. **Ctrl+Shift+B** runs the default build task, **Run everything**, which starts the backend and the frontend.
@@ -62,13 +62,13 @@ and caveats. A fictional branch-wise dataset is included for demos (`campusmatch
 
 ## Run it locally
 
-You need **JDK 17 or newer**, **Maven 3.9+** and **Node.js 20+**.
+You need **JDK 17 or newer** and **Node.js 20+**. Maven is not needed: the `mvnw` wrapper downloads it.
 
 **1. Backend** (port 8080)
 
 ```bash
 cd backend
-mvn spring-boot:run
+./mvnw spring-boot:run        # Windows: .\mvnw.cmd spring-boot:run
 ```
 
 The first start creates `backend/data/` and loads the demo dataset. Swagger UI is at
@@ -94,7 +94,7 @@ To start again with a fresh database, stop the backend and delete `backend/data/
 **Run the tests**
 
 ```bash
-cd backend && mvn test
+cd backend && ./mvnw test     # Windows: .\mvnw.cmd test
 ```
 
 ### Run with Docker
