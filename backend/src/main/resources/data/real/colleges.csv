@@ -2,7 +2,7 @@ code,name,city,state,latitude,longitude,naacGrade,nirfRank,nirfRankLabel,institu
 CBE-PSGCT,PSG College of Technology,Coimbatore,Tamil Nadu,11.0247,77.0028,,67,67,Autonomous college,,
 CBE-SKCET,Sri Krishna College of Engineering and Technology,Coimbatore,Tamil Nadu,10.9385,76.955,,100,100,Autonomous college,,
 CBE-CIT,Coimbatore Institute of Technology,Coimbatore,Tamil Nadu,11.0282,77.0273,,101,101-150,Autonomous college,,
-CBE-KCT,Kumaraguru College of Technology,Coimbatore,Tamil Nadu,11.0782,76.9886,,300,Ranked 2025,Autonomous college,,
+CBE-KCT,Kumaraguru College of Technology,Coimbatore,Tamil Nadu,11.0782,76.9886,,151,151-200,Autonomous college,,
 CBE-KITS,Karunya Institute of Technology and Sciences,Coimbatore,Tamil Nadu,10.937,76.744,,101,101-150,Deemed university,,
 CHE-IITM,Indian Institute of Technology Madras,Chennai,Tamil Nadu,12.9916,80.2336,,1,1,Institute of National Importance,,
 CHE-SRM,SRM Institute of Science and Technology,Chennai,Tamil Nadu,12.8231,80.0442,,14,14,Deemed university,,The filing covers all SRM IST campuses. The map shows Kattankulathur.
@@ -20,5 +20,11 @@ BLR-PES,PES University,Bengaluru,Karnataka,12.9345,77.5345,,101,101-150,Private 
 HYD-IITH,Indian Institute of Technology Hyderabad,Hyderabad,Telangana,17.5934,78.123,,7,7,Institute of National Importance,,"Campus at Kandi, Sangareddy, about 45 km from the city centre."
 HYD-IIITH,International Institute of Information Technology Hyderabad,Hyderabad,Telangana,17.4455,78.3489,,38,38,Deemed university,,
 HYD-JNTUH,Jawaharlal Nehru Technological University Hyderabad,Hyderabad,Telangana,17.4933,78.3915,,94,94,State university,,
-HYD-CBIT,Chaitanya Bharathi Institute of Technology,Hyderabad,Telangana,17.3918,78.3194,,300,Ranked 2025,Autonomous college,,
-HYD-VNR,VNR Vignana Jyothi Institute of Engineering and Technology,Hyderabad,Telangana,17.5401,78.387,,300,Ranked 2025,Autonomous college,,
+HYD-CBIT,Chaitanya Bharathi Institute of Technology,Hyderabad,Telangana,17.3918,78.3194,,151,151-200,Autonomous college,,
+HYD-VNR,VNR Vignana Jyothi Institute of Engineering and Technology,Hyderabad,Telangana,17.5401,78.387,,151,151-200,Autonomous college,,
+CBE-AMRITA,Amrita Vishwa Vidyapeetham,Coimbatore,Tamil Nadu,10.9027,76.9006,,23,23,Deemed university,,The filing covers all Amrita campuses. The map shows the Coimbatore (Ettimadai) campus.
+CBE-PSGITECH,PSG Institute of Technology and Applied Research,Coimbatore,Tamil Nadu,11.064,77.1105,,101,101-150,Private college,,
+CHE-HITS,Hindustan Institute of Technology and Science,Chennai,Tamil Nadu,12.8016,80.2236,,101,101-150,Deemed university,,"Campus at Padur on Old Mahabalipuram Road, south of Chennai."
+BLR-NMIT,Nitte Meenakshi Institute of Technology,Bengaluru,Karnataka,13.129,77.5871,,101,101-150,Autonomous college,,
+HYD-UCEOU,"University College of Engineering, Osmania University",Hyderabad,Telangana,17.4185,78.5292,,101,101-150,Government university college,,
+HYD-MAHINDRA,Mahindra University,Hyderabad,Telangana,17.5539,78.4372,,101,101-150,Private university,,

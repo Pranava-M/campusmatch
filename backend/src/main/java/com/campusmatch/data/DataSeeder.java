@@ -62,15 +62,17 @@ public class DataSeeder implements ApplicationRunner {
             DemoDataset.roles().forEach(r -> roles.save(
                     new JobRole(r.code(), r.name(), r.category(), r.skills(), r.branchWeights(), r.allUgShare())));
         }
-        if (cities.count() == 0) {
-            DemoDataset.cities(dataset).forEach(c -> cities.save(new City(c.name(), c.state(), c.latitude(), c.longitude())));
-        }
-        if (colleges.count() == 0) {
-            DemoDataset.colleges(dataset).forEach(importer::upsertCollege);
-            Map<String, College> cache = new HashMap<>();
-            DemoDataset.branchStats(dataset).forEach(s -> importer.upsertStat(s, cache));
-            log.info("Loaded the \"{}\" dataset: {} colleges", dataset, colleges.count());
-        }
+        DemoDataset.cities(dataset).forEach(c -> {
+            if (cities.findByNameIgnoreCase(c.name()).isEmpty()) {
+                cities.save(new City(c.name(), c.state(), c.latitude(), c.longitude()));
+            }
+        });
+        // Upserts by college code, so new or corrected rows in the CSV files reach an existing
+        // database on the next start. Colleges added through the admin import are left alone.
+        DemoDataset.colleges(dataset).forEach(importer::upsertCollege);
+        Map<String, College> cache = new HashMap<>();
+        DemoDataset.branchStats(dataset).forEach(s -> importer.upsertStat(s, cache));
+        log.info("Loaded the \"{}\" dataset: {} colleges in the database", dataset, colleges.count());
         if (!users.existsByEmailIgnoreCase(DEMO_HR_EMAIL)) {
             users.save(new AppUser(DEMO_HR_EMAIL, passwordEncoder.encode(DEMO_HR_PASSWORD),
                     "Priya Raman", "Demo Tech Pvt Ltd", AppUser.Role.HR));

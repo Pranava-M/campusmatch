@@ -83,7 +83,7 @@ export default function LandingPage() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-good" />
             </span>
-            Built on NIRF 2025 data from 23 colleges
+            Built on NIRF 2025 data from 29 colleges
           </motion.p>
 
           <h1 className="text-[2.3rem] leading-[1.12] font-bold sm:text-[3.15rem]">

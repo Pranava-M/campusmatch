@@ -17,6 +17,10 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "backend/src/main/resources/data/real"
 PDF = "https://www.nirfindia.org/nirfpdfcdn/2025/pdf/Engineering/{}.pdf"
+# Filings not available on nirfindia.org's CDN, taken from the copy the institution publishes itself
+SOURCE_OVERRIDES = {
+    "IR-E-U-1119": "https://mahindrauniversity.edu.in/wp-content/uploads/2025/02/NIRF_2025.pdf",
+}
 
 CITIES = [
     ("Coimbatore", "Tamil Nadu", 11.0168, 76.9558),
@@ -31,7 +35,7 @@ COLLEGES = [
     ("CBE-PSGCT", "IR-E-C-37013", "PSG College of Technology", "Coimbatore", "Tamil Nadu", 11.0247, 77.0028, 67, "67", "Autonomous college", ""),
     ("CBE-SKCET", "IR-E-C-36995", "Sri Krishna College of Engineering and Technology", "Coimbatore", "Tamil Nadu", 10.9385, 76.9550, 100, "100", "Autonomous college", ""),
     ("CBE-CIT", "IR-E-C-36969", "Coimbatore Institute of Technology", "Coimbatore", "Tamil Nadu", 11.0282, 77.0273, 101, "101-150", "Autonomous college", ""),
-    ("CBE-KCT", "IR-E-C-36926", "Kumaraguru College of Technology", "Coimbatore", "Tamil Nadu", 11.0782, 76.9886, 300, "Ranked 2025", "Autonomous college", ""),
+    ("CBE-KCT", "IR-E-C-36926", "Kumaraguru College of Technology", "Coimbatore", "Tamil Nadu", 11.0782, 76.9886, 151, "151-200", "Autonomous college", ""),
     ("CBE-KITS", "IR-E-U-0460", "Karunya Institute of Technology and Sciences", "Coimbatore", "Tamil Nadu", 10.9370, 76.7440, 101, "101-150", "Deemed university", ""),
     ("CHE-IITM", "IR-E-U-0456", "Indian Institute of Technology Madras", "Chennai", "Tamil Nadu", 12.9916, 80.2336, 1, "1", "Institute of National Importance", ""),
     ("CHE-SRM", "IR-E-U-0473", "SRM Institute of Science and Technology", "Chennai", "Tamil Nadu", 12.8231, 80.0442, 14, "14", "Deemed university", "The filing covers all SRM IST campuses. The map shows Kattankulathur."),
@@ -49,8 +53,14 @@ COLLEGES = [
     ("HYD-IITH", "IR-E-U-0013", "Indian Institute of Technology Hyderabad", "Hyderabad", "Telangana", 17.5934, 78.1230, 7, "7", "Institute of National Importance", "Campus at Kandi, Sangareddy, about 45 km from the city centre."),
     ("HYD-IIITH", "IR-E-U-0014", "International Institute of Information Technology Hyderabad", "Hyderabad", "Telangana", 17.4455, 78.3489, 38, "38", "Deemed university", ""),
     ("HYD-JNTUH", "IR-E-U-0017", "Jawaharlal Nehru Technological University Hyderabad", "Hyderabad", "Telangana", 17.4933, 78.3915, 94, "94", "State university", ""),
-    ("HYD-CBIT", "IR-E-C-25622", "Chaitanya Bharathi Institute of Technology", "Hyderabad", "Telangana", 17.3918, 78.3194, 300, "Ranked 2025", "Autonomous college", ""),
-    ("HYD-VNR", "IR-E-C-19667", "VNR Vignana Jyothi Institute of Engineering and Technology", "Hyderabad", "Telangana", 17.5401, 78.3870, 300, "Ranked 2025", "Autonomous college", ""),
+    ("HYD-CBIT", "IR-E-C-25622", "Chaitanya Bharathi Institute of Technology", "Hyderabad", "Telangana", 17.3918, 78.3194, 151, "151-200", "Autonomous college", ""),
+    ("HYD-VNR", "IR-E-C-19667", "VNR Vignana Jyothi Institute of Engineering and Technology", "Hyderabad", "Telangana", 17.5401, 78.3870, 151, "151-200", "Autonomous college", ""),
+    ("CBE-AMRITA", "IR-E-U-0436", "Amrita Vishwa Vidyapeetham", "Coimbatore", "Tamil Nadu", 10.9027, 76.9006, 23, "23", "Deemed university", "The filing covers all Amrita campuses. The map shows the Coimbatore (Ettimadai) campus."),
+    ("CBE-PSGITECH", "IR-E-C-50605", "PSG Institute of Technology and Applied Research", "Coimbatore", "Tamil Nadu", 11.0640, 77.1105, 101, "101-150", "Private college", ""),
+    ("CHE-HITS", "IR-E-U-0454", "Hindustan Institute of Technology and Science", "Chennai", "Tamil Nadu", 12.8016, 80.2236, 101, "101-150", "Deemed university", "Campus at Padur on Old Mahabalipuram Road, south of Chennai."),
+    ("BLR-NMIT", "IR-E-C-1352", "Nitte Meenakshi Institute of Technology", "Bengaluru", "Karnataka", 13.1290, 77.5871, 101, "101-150", "Autonomous college", ""),
+    ("HYD-UCEOU", "IR-E-C-27616", "University College of Engineering, Osmania University", "Hyderabad", "Telangana", 17.4185, 78.5292, 101, "101-150", "Government university college", ""),
+    ("HYD-MAHINDRA", "IR-E-U-1119", "Mahindra University", "Hyderabad", "Telangana", 17.5539, 78.4372, 101, "101-150", "Private university", ""),
 ]
 
 # NIRF id -> rows of (graduating academic year, graduated in minimum time, placed, median salary Rs, higher studies)
@@ -78,6 +88,12 @@ PLACEMENTS = {
     "IR-E-U-0017": [("2021-22", 1150, 301, 502000, 307), ("2022-23", 1220, 652, 460000, 120), ("2023-24", 1301, 577, 500000, 397)],
     "IR-E-C-25622": [("2021-22", 962, 732, 630000, 180), ("2022-23", 1087, 763, 760000, 175), ("2023-24", 1226, 786, 600000, 189)],
     "IR-E-C-19667": [("2021-22", 1224, 728, 515000, 100), ("2022-23", 1161, 629, 525000, 79), ("2023-24", 1370, 877, 450000, 127)],
+    "IR-E-U-0436": [("2021-22", 2058, 1621, 450000, 252), ("2022-23", 2267, 1834, 724000, 433), ("2023-24", 2634, 1879, 775000, 623)],
+    "IR-E-C-50605": [("2021-22", 320, 273, 500000, 20), ("2022-23", 300, 264, 750000, 11), ("2023-24", 291, 247, 700000, 32)],
+    "IR-E-U-0454": [("2021-22", 1274, 834, 450000, 34), ("2022-23", 942, 385, 465000, 95), ("2023-24", 918, 720, 465000, 140)],
+    "IR-E-C-1352": [("2021-22", 1007, 950, 760000, 36), ("2022-23", 988, 834, 580000, 39), ("2023-24", 846, 680, 522000, 45)],
+    "IR-E-C-27616": [("2021-22", 314, 265, 650000, 45), ("2022-23", 309, 234, 800000, 20), ("2023-24", 310, 220, 500000, 42)],
+    "IR-E-U-1119": [("2021-22", 200, 69, 800000, 43), ("2022-23", 261, 82, 900000, 97), ("2023-24", 640, 301, 1005000, 332)],
 }
 
 
@@ -102,7 +118,7 @@ def main():
             for academic_year, grads, placed, median_rs, higher in PLACEMENTS[nirf]:
                 passing_year = int(academic_year[:4]) + 1  # "2023-24" graduated in 2024
                 w.writerow([code, "ALL_UG", passing_year, grads, placed, round(median_rs / 100000, 2), "", "",
-                            higher, PDF.format(nirf)])
+                            higher, SOURCE_OVERRIDES.get(nirf, PDF.format(nirf))])
                 rows += 1
     print(f"{len(CITIES)} cities, {len(COLLEGES)} colleges, {rows} rows -> {OUT}")
 

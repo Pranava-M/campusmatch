@@ -4,7 +4,7 @@ CampusMatch ships with two datasets. `campusmatch.dataset` in `application.yml` 
 
 | Dataset | Folder | What it is |
 |---|---|---|
-| `real` (default) | `backend/src/main/resources/data/real/` | 23 real engineering colleges in Coimbatore, Chennai, Bengaluru and Hyderabad, from their NIRF 2025 filings |
+| `real` (default) | `backend/src/main/resources/data/real/` | 29 real engineering colleges in Coimbatore, Chennai, Bengaluru and Hyderabad, from their NIRF 2025 filings |
 | `demo` | `backend/src/main/resources/data/demo/` | 37 fictional colleges with branch-wise numbers, for demos and tests |
 
 Job roles and their branch weights (`data/roles.csv`) are shared by both.
@@ -52,9 +52,15 @@ covers its university departments. These caveats are stored in each college's `d
 **Locations are approximate.** Coordinates mark the campus area, accurate to roughly a kilometre, and are
 used only for distance and the map.
 
-**NIRF rank.** `nirfRank` is the NIRF 2025 Engineering rank used for scoring. Colleges ranked in a band (101-150)
-store the band's first number. Colleges confirmed in the 2025 ranking whose band was not recorded store 300
-and show "Ranked 2025".
+**NIRF rank.** `nirfRank` is the NIRF 2025 Engineering rank used for scoring. Colleges ranked in a band (101-150,
+151-200) store the band's first number and show the band.
+
+**Filings not on the NIRF site.** Mahindra University's 2025 filing is not on nirfindia.org's file server, so its row
+links to the copy the university publishes on its own website.
+
+**Left out.** IIIT Bangalore and the University of Hyderabad are NIRF-ranked but report no 4-year B.Tech placement
+table, so they are not included. KPR Institute of Engineering and Technology and Sri Ramakrishna Engineering College
+could not be included because their 2025 filings were not available.
 
 ## Adding more colleges
 
@@ -69,7 +75,7 @@ and show "Ranked 2025".
 
 | City | Colleges |
 |---|---|
-| Coimbatore | PSG College of Technology, Sri Krishna College of Engineering and Technology, Coimbatore Institute of Technology, Kumaraguru College of Technology, Karunya Institute of Technology and Sciences |
-| Chennai | IIT Madras, SRM IST, Anna University, Saveetha (SIMATS), SSN College of Engineering, Sathyabama, Vel Tech, Rajalakshmi Engineering College |
-| Bengaluru | M. S. Ramaiah Institute of Technology, Christ University, Jain University, R. V. College of Engineering, PES University |
-| Hyderabad | IIT Hyderabad, IIIT Hyderabad, JNTU Hyderabad, Chaitanya Bharathi Institute of Technology, VNR Vignana Jyothi |
+| Coimbatore | Amrita Vishwa Vidyapeetham, PSG College of Technology, Sri Krishna College of Engineering and Technology, Coimbatore Institute of Technology, Kumaraguru College of Technology, Karunya Institute of Technology and Sciences, PSG Institute of Technology and Applied Research |
+| Chennai | IIT Madras, SRM IST, Anna University, Saveetha (SIMATS), SSN College of Engineering, Sathyabama, Vel Tech, Rajalakshmi Engineering College, Hindustan Institute of Technology and Science |
+| Bengaluru | M. S. Ramaiah Institute of Technology, Christ University, Jain University, R. V. College of Engineering, PES University, Nitte Meenakshi Institute of Technology |
+| Hyderabad | IIT Hyderabad, IIIT Hyderabad, JNTU Hyderabad, Chaitanya Bharathi Institute of Technology, VNR Vignana Jyothi, University College of Engineering (Osmania), Mahindra University |

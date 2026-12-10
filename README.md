@@ -15,7 +15,7 @@ are measured only for the branches that fit the role.
 
 ## Real data
 
-CampusMatch ships with **23 real engineering colleges** in Coimbatore, Chennai, Bengaluru and Hyderabad, built from
+CampusMatch ships with **29 real engineering colleges** in Coimbatore, Chennai, Bengaluru and Hyderabad, built from
 each college's own **NIRF 2025** filing: graduates, students placed and median salary for three batches. Every figure
 links back to the government PDF it came from. NIRF publishes college-wide figures, not branch-wise ones, so the app
 estimates the matching share for each role and says so on screen. See [docs/DATASET.md](docs/DATASET.md) for sources
