@@ -1,17 +1,32 @@
 import { Database, ListChecks, LogOut, Search } from "lucide-react";
-import { Suspense } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "motion/react";
+import { Suspense, type ReactNode } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import Logo from "./Logo";
 
-const link = ({ isActive }: { isActive: boolean }) =>
-  `flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2 text-[0.95rem] transition-colors ${
-    isActive ? "bg-white/12 text-white font-semibold" : "text-white/70 hover:text-white hover:bg-white/6"
-  }`;
+function NavItem({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <NavLink to={to} className={({ isActive }) =>
+      `relative flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2 text-[0.95rem] transition-colors ${
+        isActive ? "font-semibold text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}`}>
+      {({ isActive }) => (
+        <>
+          {isActive && (
+            <motion.span layoutId="nav-active" className="absolute inset-0 rounded-md bg-white/12"
+              transition={{ type: "spring", stiffness: 500, damping: 38 }} />
+          )}
+          <span className="relative flex items-center gap-2.5">{children}</span>
+        </>
+      )}
+    </NavLink>
+  );
+}
 
 export default function AppLayout() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[232px_1fr]">
@@ -23,11 +38,9 @@ export default function AppLayout() {
           </button>
         </div>
         <nav className="mt-4 flex gap-1 overflow-x-auto lg:mt-10 lg:flex-col" aria-label="Main">
-          <NavLink to="/app/search" className={link}><Search size={17} /> Find campuses</NavLink>
-          <NavLink to="/app/shortlist" className={link}><ListChecks size={17} /> Shortlist</NavLink>
-          {user?.role === "ADMIN" && (
-            <NavLink to="/app/admin" className={link}><Database size={17} /> Campus data</NavLink>
-          )}
+          <NavItem to="/app/search"><Search size={17} /> Find campuses</NavItem>
+          <NavItem to="/app/shortlist"><ListChecks size={17} /> Shortlist</NavItem>
+          {user?.role === "ADMIN" && <NavItem to="/app/admin"><Database size={17} /> Campus data</NavItem>}
         </nav>
         <div className="mt-auto hidden border-t border-white/10 pt-4 lg:block">
           <p className="text-sm font-semibold">{user?.fullName}</p>
@@ -39,9 +52,14 @@ export default function AppLayout() {
         </div>
       </aside>
       <main className="min-w-0">
-        <Suspense fallback={<p className="p-10 text-muted">Loading</p>}>
-          <Outlet />
-        </Suspense>
+        <AnimatePresence mode="wait">
+          <motion.div key={location.pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}>
+            <Suspense fallback={<p className="p-10 text-muted">Loading</p>}>
+              <Outlet />
+            </Suspense>
+          </motion.div>
+        </AnimatePresence>
       </main>
     </div>
   );

@@ -25,6 +25,7 @@ export interface Role {
   category: string;
   skills: string[];
   branchWeights: Record<string, number>;
+  allUgShare: number;
 }
 
 export interface ScoreComponent {
@@ -62,6 +63,8 @@ export interface CampusScore {
   distanceKm: number;
   naacGrade: string | null;
   nirfRank: number | null;
+  /** BRANCH: branch-wise data. COLLEGE: only college-wide figures were available. */
+  dataLevel: "BRANCH" | "COLLEGE" | "NONE";
   score: number;
   verdict: Verdict;
   verdictLabel: string;
@@ -126,6 +129,8 @@ export interface BranchYear {
   medianLpa: number;
   averageLpa: number;
   highestLpa: number;
+  higherStudies: number;
+  source: string | null;
 }
 
 export interface CollegeInfo {
@@ -138,8 +143,10 @@ export interface CollegeInfo {
   longitude: number;
   naacGrade: string | null;
   nirfRank: number | null;
+  nirfRankLabel: string | null;
   institutionType: string | null;
   established: number | null;
+  dataNote: string | null;
 }
 
 export interface CollegeDetail {
@@ -179,7 +186,7 @@ export interface AdminCollege {
   name: string;
   city: string;
   naacGrade: string | null;
-  nirfRank: number | null;
+  nirfRank: string | null;
   branches: number;
   latestYear: number;
 }

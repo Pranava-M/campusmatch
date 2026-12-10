@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import { useId } from "react";
 import { lognormalPdf, percentileOf } from "../lib/salary";
 
@@ -63,13 +64,16 @@ export default function OfferCurve({ median, sigma, offer, height = 230, compact
     >
       <defs>
         <clipPath id={clipId}>
-          <rect x={0} y={0} width={ox} height={H} />
+          <motion.rect x={0} y={0} height={H} initial={{ width: 0 }} animate={{ width: ox }}
+            transition={{ type: "spring", stiffness: 140, damping: 22 }} />
         </clipPath>
       </defs>
 
-      <path d={area} fill="var(--color-line-soft)" />
+      <motion.path d={area} fill="var(--color-line-soft)" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+        transition={{ duration: 0.6 }} />
       <path d={area} fill="var(--color-lapis)" fillOpacity={0.22} clipPath={`url(#${clipId})`} />
-      <path d={curve} fill="none" stroke="var(--color-ink)" strokeWidth={1.6} />
+      <motion.path d={curve} fill="none" stroke="var(--color-ink)" strokeWidth={1.6}
+        initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.1, ease: "easeInOut" }} />
       <line x1={padL} x2={W - padR} y1={base} y2={base} stroke="var(--color-line)" />
 
       {!compact && (
@@ -85,10 +89,12 @@ export default function OfferCurve({ median, sigma, offer, height = 230, compact
         </>
       )}
 
-      <line x1={ox} x2={ox} y1={compact ? padT : padT - 6} y2={base} stroke="var(--color-marigold)" strokeWidth={3}
-        strokeLinecap="round" />
+      <motion.line initial={{ x1: padL, x2: padL }} animate={{ x1: ox, x2: ox }}
+        transition={{ type: "spring", stiffness: 140, damping: 22 }}
+        y1={compact ? padT : padT - 6} y2={base} stroke="var(--color-marigold)" strokeWidth={3} strokeLinecap="round" />
       {!compact && (
-        <g fontFamily="var(--font-display)">
+        <motion.g fontFamily="var(--font-display)" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+          transition={{ delay: 0.5, duration: 0.4 }}>
           <text x={labelX} y={20} textAnchor={anchor} fontSize={15} fontWeight={700} fill="var(--color-ink)">
             Your offer {offer.toFixed(1)} LPA
           </text>
@@ -96,7 +102,7 @@ export default function OfferCurve({ median, sigma, offer, height = 230, compact
             fontFamily="var(--font-sans)">
             higher than {Math.round(p * 100)}% of packages
           </text>
-        </g>
+        </motion.g>
       )}
     </svg>
   );

@@ -171,3 +171,14 @@
   font-family: var(--font-sans);
   background: #e9edf1;
 }
+
+/* Loading placeholder with a soft moving highlight */
+.shimmer {
+  background: linear-gradient(90deg, var(--color-line-soft) 0%, #f7f8fa 40%, var(--color-line-soft) 80%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}

@@ -4,6 +4,7 @@ import { useReducedMotion } from "motion/react";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { Verdict } from "../types";
+import { VERDICT_COLOR } from "./ScoreParts";
 
 /**
  * A small 3D city: the search centre in the middle, the search radius as a ring,
@@ -30,14 +31,6 @@ interface Props {
   className?: string;
 }
 
-export const VERDICT_COLOR: Record<Verdict, string> = {
-  STRONG: "#148f77",
-  GOOD: "#2445a8",
-  FAIR: "#8a97a8",
-  WEAK: "#8a97a8",
-  OFFER_BELOW_MARKET: "#c8492f",
-  NO_PIPELINE: "#c3cad4",
-};
 
 const WORLD = 6.2; // the search radius in scene units
 const BEAM_MAX = 3.4;
@@ -139,15 +132,14 @@ function Campus({ c, index, scale, active, showLabel, onSelect, still }: {
         <sphereGeometry args={[0.17, 20, 16]} />
         <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} />
       </mesh>
-      {(showLabel || active) && (
-        <Html position={[0, tall + target + 0.55, 0]} center distanceFactor={14} zIndexRange={[20, 0]}
-          style={{ pointerEvents: "none" }}>
+      {/* Always mounted (toggled with opacity) so labels can fade instead of being created and destroyed. */}
+      <Html position={[0, tall + target + 0.55, 0]} center distanceFactor={14} zIndexRange={[20, 0]}
+        style={{ pointerEvents: "none", opacity: showLabel || active ? 1 : 0, transition: "opacity 300ms" }}>
           <div className="whitespace-nowrap rounded-md border border-line bg-surface/95 px-2.5 py-1.5 text-center shadow-sm">
             <div className="font-display text-[22px] leading-none font-bold" style={{ color }}>{c.score}</div>
             <div className="mt-0.5 max-w-[170px] truncate text-[11px] font-semibold text-ink">{c.name}</div>
           </div>
-        </Html>
-      )}
+      </Html>
     </group>
   );
 }
@@ -323,7 +315,7 @@ export default function CampusScene(props: Props) {
   return (
     <div className={props.className} aria-label="3D map of campuses around the search centre. Taller beams mean a higher match score."
       role="img">
-      <Canvas shadows dpr={[1, 2]} camera={{ position: [12.5, 10.5, 12.5], fov: 34 }}
+      <Canvas shadows dpr={[1, 2]} camera={{ position: [14.5, 12, 14.5], fov: 36 }}
         fallback={<p className="p-6 text-sm text-muted">3D view needs WebGL, which this browser has turned off.</p>}>
         <City {...props} />
       </Canvas>

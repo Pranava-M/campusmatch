@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import type { PartKey, ScoreComponent, Verdict } from "../types";
 
 export const PART_COLOR: Record<PartKey, string> = {
@@ -9,7 +10,7 @@ export const PART_COLOR: Record<PartKey, string> = {
 };
 
 /** One bar, 100 units wide: each coloured segment is the points one part of the score earned. */
-export function ScoreBar({ components, tall = false }: { components: ScoreComponent[]; tall?: boolean }) {
+export function ScoreBar({ components, tall = false, delay = 0 }: { components: ScoreComponent[]; tall?: boolean; delay?: number }) {
   const total = components.reduce((s, c) => s + c.points, 0);
   return (
     <div
@@ -17,12 +18,17 @@ export function ScoreBar({ components, tall = false }: { components: ScoreCompon
       role="img"
       aria-label={components.map((c) => `${c.label} ${c.points} of ${c.maxPoints}`).join(", ") + `, total ${total}`}
     >
-      {components.map((c) =>
+      {components.map((c, i) =>
         c.points > 0 ? (
-          <div
+          <motion.div
             key={c.key}
             title={`${c.label}: ${c.points} of ${c.maxPoints}`}
-            style={{ width: `${c.points}%`, background: PART_COLOR[c.key] }}
+            initial={{ width: 0 }}
+            whileInView={{ width: `${c.points}%` }}
+            animate={{ width: `${c.points}%` }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.55, delay: delay + i * 0.09, ease: [0.16, 1, 0.3, 1] }}
+            style={{ background: PART_COLOR[c.key] }}
             className="h-full border-r-2 border-surface last:border-r-0"
           />
         ) : null,
@@ -30,6 +36,16 @@ export function ScoreBar({ components, tall = false }: { components: ScoreCompon
     </div>
   );
 }
+
+/** Solid colours for maps and the 3D scene. */
+export const VERDICT_COLOR: Record<Verdict, string> = {
+  STRONG: "#148f77",
+  GOOD: "#2445a8",
+  FAIR: "#8a97a8",
+  WEAK: "#8a97a8",
+  OFFER_BELOW_MARKET: "#c8492f",
+  NO_PIPELINE: "#c3cad4",
+};
 
 const VERDICT_STYLE: Record<Verdict, string> = {
   STRONG: "bg-good-wash text-good",

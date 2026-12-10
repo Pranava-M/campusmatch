@@ -1,15 +1,18 @@
-import { ArrowLeft, Check, Plus } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, Info, Plus } from "lucide-react";
+import { motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "../api";
 import OfferCurve from "../components/OfferCurve";
 import { PART_COLOR, ScoreBar, VerdictTag } from "../components/ScoreParts";
+import { useToast } from "../components/Toast";
+import { CountUp, itemVariants, listVariants } from "../lib/anim";
 import { lpa, plural } from "../lib/format";
 import { percentileOf } from "../lib/salary";
 import type { CollegeDetail, Role } from "../types";
 
-const SHORT: Record<string, string> = { AIDS: "AI&DS", AIML: "AI&ML" };
+const SHORT: Record<string, string> = { AIDS: "AI&DS", AIML: "AI&ML", ALL_UG: "All B.E./B.Tech" };
 const shortName = (branch: string) => SHORT[branch] ?? branch;
 
 export default function CollegePage() {
@@ -25,6 +28,7 @@ export default function CollegePage() {
   const [roles, setRoles] = useState<Role[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [listed, setListed] = useState(false);
+  const toast = useToast();
 
   useEffect(() => { api.roles().then(setRoles).catch(() => undefined); }, []);
   useEffect(() => setOffer(committedOffer), [committedOffer]);
@@ -57,7 +61,8 @@ export default function CollegePage() {
   const role = roles.find((r) => r.code === roleCode);
   const s = detail?.score ?? null;
 
-  const weightOf = (branch: string) => role?.branchWeights[shortName(branch)] ?? 0;
+  const weightOf = (branch: string) =>
+    branch === "ALL_UG" ? (s?.dataLevel === "COLLEGE" ? role?.allUgShare ?? 0 : 0) : role?.branchWeights[shortName(branch)] ?? 0;
   const latestYear = useMemo(() => Math.max(0, ...(detail?.stats.map((r) => r.year) ?? [])), [detail]);
   const latestRows = (detail?.stats ?? []).filter((r) => r.year === latestYear)
     .sort((a, b) => weightOf(b.branch) - weightOf(a.branch) || b.graduating - a.graduating);
@@ -69,8 +74,13 @@ export default function CollegePage() {
   const livePct = s ? percentileOf(offer, s.medianLpa, s.salarySigma) : 0;
 
   async function shortlist() {
-    await api.addToShortlist(college.id, roleCode, openings, committedOffer);
-    setListed(true);
+    try {
+      await api.addToShortlist(college.id, roleCode, openings, committedOffer);
+      setListed(true);
+      toast(`Added ${college.name} to your shortlist`);
+    } catch (e) {
+      toast((e as Error).message, "error");
+    }
   }
 
   function changeRole(code: string) {
@@ -92,7 +102,8 @@ export default function CollegePage() {
           <p className="mt-1 text-ink-soft">
             {college.city}, {college.state}.{" "}
             {[college.institutionType, college.established && `founded ${college.established}`,
-              college.naacGrade && `NAAC ${college.naacGrade}`, college.nirfRank && `NIRF rank ${college.nirfRank}`]
+              college.naacGrade && `NAAC ${college.naacGrade}`,
+              college.nirfRankLabel && `NIRF 2025 engineering rank ${college.nirfRankLabel}`]
               .filter(Boolean).join(", ")}
           </p>
         </div>
@@ -109,6 +120,20 @@ export default function CollegePage() {
         </div>
       </header>
 
+      {(college.dataNote || s?.dataLevel === "COLLEGE") && (
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+          className="mt-5 flex gap-2.5 rounded-lg border border-lapis/20 bg-lapis-wash px-4 py-3 text-sm text-ink-soft">
+          <Info size={17} className="mt-0.5 shrink-0 text-lapis" />
+          <div className="space-y-1">
+            {s?.dataLevel === "COLLEGE" && (
+              <p>This college publishes college-wide placement figures, not branch-wise ones. The talent pool assumes
+                about {Math.round((role?.allUgShare ?? 0.5) * 100)}% of its graduates fit a {role?.name ?? "this role"} role.</p>
+            )}
+            {college.dataNote && <p>{college.dataNote}</p>}
+          </div>
+        </motion.div>
+      )}
+
       {s && s.verdict === "NO_PIPELINE" && (
         <p className="card mt-6 p-6 text-ink-soft">
           {college.name} has no graduates in the branches a {role?.name ?? "this role"} hires from. Pick another role
@@ -121,31 +146,32 @@ export default function CollegePage() {
           <section className="card p-6" aria-labelledby="score-heading">
             <h2 id="score-heading" className="text-lg font-bold">Match for {openings} {plural(role?.name ?? roleCode, openings)} at {lpa(committedOffer)}</h2>
             <div className="mt-4 flex items-end gap-4">
-              <p className="font-display text-[4.2rem] leading-[0.85] font-bold num">{s.score}</p>
+              <p className="font-display text-[4.2rem] leading-[0.85] font-bold num"><CountUp value={s.score} duration={1.2} /></p>
               <div className="pb-1">
                 <p className="text-sm text-muted">out of 100</p>
                 <VerdictTag verdict={s.verdict} label={s.verdictLabel} />
               </div>
             </div>
             <div className="mt-5"><ScoreBar components={s.components} tall /></div>
-            <ul className="mt-5 divide-y divide-line-soft">
+            <motion.ul className="mt-5 divide-y divide-line-soft" variants={listVariants} initial="hidden" animate="show">
               {s.components.map((c) => (
-                <li key={c.key} className="grid grid-cols-[0.7rem_1fr_auto] gap-x-3 py-3">
+                <motion.li variants={itemVariants} key={c.key} className="grid grid-cols-[0.7rem_1fr_auto] gap-x-3 py-3">
                   <span className="mt-1.5 h-2.5 w-2.5 rounded-[2px]" style={{ background: PART_COLOR[c.key] }} />
                   <div>
                     <p className="font-semibold">{c.label}</p>
                     <p className="text-sm text-ink-soft">{c.explanation}</p>
                   </div>
-                  <p className="font-display font-semibold num">{c.points}<span className="text-muted">/{c.maxPoints}</span></p>
-                </li>
+                  <p className="font-display font-semibold num"><CountUp value={c.points} /><span className="text-muted">/{c.maxPoints}</span></p>
+                </motion.li>
               ))}
-            </ul>
+            </motion.ul>
           </section>
 
           <section className="card p-6" aria-labelledby="offer-heading">
             <h2 id="offer-heading" className="text-lg font-bold">Where your offer lands</h2>
             <p className="mt-1 text-sm text-ink-soft">
-              Packages {s.branches.map((b) => b.shortName).join(", ")} students received in {s.latestYear}. Students in
+              Packages {s.dataLevel === "COLLEGE" ? "B.E./B.Tech" : s.branches.map((b) => b.shortName).join(", ")} students
+              received in {s.latestYear}. Students in
               the shaded part were paid less than your offer, so it would be an upgrade for them.
             </p>
             <div className="mt-4"><OfferCurve median={s.medianLpa} sigma={s.salarySigma} offer={offer} /></div>
@@ -175,7 +201,8 @@ export default function CollegePage() {
               <th className="py-2 pr-3 text-right font-semibold">Placement rate</th>
               <th className="py-2 pr-3 text-right font-semibold">Median</th>
               <th className="py-2 pr-3 text-right font-semibold">Average</th>
-              <th className="py-2 text-right font-semibold">Highest</th>
+              <th className="py-2 pr-3 text-right font-semibold">Highest</th>
+              <th className="py-2 text-right font-semibold">Higher studies</th>
             </tr>
           </thead>
           <tbody>
@@ -193,14 +220,21 @@ export default function CollegePage() {
                   <td className="py-2.5 pr-3 text-right">{r.placed}</td>
                   <td className="py-2.5 pr-3 text-right">{Math.round((100 * r.placed) / r.graduating)}%</td>
                   <td className="py-2.5 pr-3 text-right">{r.medianLpa.toFixed(2)}</td>
-                  <td className="py-2.5 pr-3 text-right">{r.averageLpa.toFixed(2)}</td>
-                  <td className="py-2.5 text-right">{r.highestLpa.toFixed(1)}</td>
+                  <td className="py-2.5 pr-3 text-right">{r.averageLpa !== r.medianLpa ? r.averageLpa.toFixed(2) : "Not reported"}</td>
+                  <td className="py-2.5 pr-3 text-right">{r.highestLpa ? r.highestLpa.toFixed(1) : "Not reported"}</td>
+                  <td className="py-2.5 text-right">{r.higherStudies || "Not reported"}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
         <p className="mt-2 text-[0.8rem] text-muted">Packages in lakhs per annum.</p>
+        {[...new Set(detail.stats.map((r) => r.source).filter(Boolean))].map((src) => (
+          <a key={src} href={src!} target="_blank" rel="noreferrer"
+            className="mt-2 inline-flex items-center gap-1.5 text-sm text-lapis hover:underline">
+            <ExternalLink size={14} /> Source: the college's NIRF 2025 filing
+          </a>
+        ))}
       </section>
 
       {s && s.trend.length > 1 && (
@@ -226,7 +260,7 @@ export default function CollegePage() {
       )}
 
       <p className="mt-6 text-[0.8rem] text-muted">
-        Demo data: this college and its numbers are fictional. <Link to="/app/search" className="underline">New search</Link>
+        Figures are self-reported by the college to NIRF. <Link to="/app/search" className="underline">New search</Link>
       </p>
     </div>
   );

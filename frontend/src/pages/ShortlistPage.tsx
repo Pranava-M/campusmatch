@@ -1,7 +1,9 @@
-import { Download, Trash2 } from "lucide-react";
+import { Download, GripVertical, Trash2 } from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
+import { useToast } from "../components/Toast";
 import { lpa, plural } from "../lib/format";
 import type { ShortlistItem, ShortlistStatus } from "../types";
 
@@ -16,21 +18,40 @@ const STAGES: { status: ShortlistStatus; label: string; hint: string }[] = [
 export default function ShortlistPage() {
   const [items, setItems] = useState<ShortlistItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [over, setOver] = useState<ShortlistStatus | null>(null);
+  const toast = useToast();
 
   useEffect(() => { api.shortlist().then(setItems).catch((e) => setError(e.message)); }, []);
 
   async function update(id: number, changes: Parameters<typeof api.updateShortlist>[1]) {
+    const before = items;
+    // Move the card straight away; the server confirms in the background.
+    setItems((list) => list?.map((i) => (i.id === id ? { ...i, ...changes } as ShortlistItem : i)) ?? null);
+    if (changes.status) {
+      const item = items?.find((i) => i.id === id);
+      const stage = STAGES.find((s) => s.status === changes.status)?.label;
+      if (item && item.status !== changes.status) toast(`Moved ${item.collegeName} to ${stage}`);
+    }
     try {
       const updated = await api.updateShortlist(id, changes);
       setItems((list) => list?.map((i) => (i.id === id ? updated : i)) ?? null);
     } catch (e) {
-      setError((e as Error).message);
+      setItems(before);
+      toast((e as Error).message, "error");
     }
+  }
+
+  function drop(status: ShortlistStatus, e: React.DragEvent) {
+    e.preventDefault();
+    setOver(null);
+    const id = Number(e.dataTransfer.getData("text/plain"));
+    if (id) update(id, { status });
   }
 
   async function remove(item: ShortlistItem) {
     await api.removeFromShortlist(item.id);
     setItems((list) => list?.filter((i) => i.id !== item.id) ?? null);
+    toast(`Removed ${item.collegeName}`);
   }
 
   async function exportCsv() {
@@ -48,7 +69,7 @@ export default function ShortlistPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[2rem] font-bold">Shortlist</h1>
-          <p className="text-ink-soft">Track each campus from first contact to hiring day.</p>
+          <p className="text-ink-soft">Drag each campus from first contact to hiring day.</p>
         </div>
         {items && items.length > 0 && (
           <button className="btn btn-quiet" onClick={exportCsv}><Download size={16} /> Export CSV</button>
@@ -69,25 +90,37 @@ export default function ShortlistPage() {
       )}
 
       {items && items.length > 0 && (
+        <LayoutGroup>
         <div className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
           {STAGES.map((stage) => {
             const inStage = items.filter((i) => i.status === stage.status);
             return (
               <section key={stage.status} aria-labelledby={`stage-${stage.status}`}
-                className="rounded-[var(--radius-card)] bg-line-soft/70 p-3">
+                onDragOver={(e) => { e.preventDefault(); setOver(stage.status); }}
+                onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(null); }}
+                onDrop={(e) => drop(stage.status, e)}
+                className={`min-h-[180px] rounded-[var(--radius-card)] p-3 transition-colors ${
+                  over === stage.status ? "bg-lapis-wash outline-2 outline-dashed outline-lapis/50" : "bg-line-soft/70"}`}>
                 <h2 id={`stage-${stage.status}`} className="flex items-baseline justify-between px-1 text-base font-bold">
                   {stage.label} <span className="font-sans text-sm font-normal text-muted num">{inStage.length}</span>
                 </h2>
                 <p className="px-1 text-[0.8rem] text-muted">{stage.hint}</p>
                 <ul className="mt-3 space-y-3">
-                  {inStage.map((item) => (
-                    <li key={item.id}><ShortlistCard item={item} onUpdate={update} onRemove={remove} /></li>
-                  ))}
+                  <AnimatePresence initial={false}>
+                    {inStage.map((item) => (
+                      <motion.li key={item.id} layout layoutId={`card-${item.id}`}
+                        initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.9 }} transition={{ type: "spring", stiffness: 420, damping: 34 }}>
+                        <ShortlistCard item={item} onUpdate={update} onRemove={remove} />
+                      </motion.li>
+                    ))}
+                  </AnimatePresence>
                 </ul>
               </section>
             );
           })}
         </div>
+        </LayoutGroup>
       )}
     </div>
   );
@@ -100,9 +133,11 @@ function ShortlistCard({ item, onUpdate, onRemove }: {
 }) {
   const [notes, setNotes] = useState(item.notes ?? "");
   return (
-    <article className="card p-3.5 text-sm">
+    <article className="card cursor-grab p-3.5 text-sm active:cursor-grabbing" draggable
+      onDragStart={(e) => { e.dataTransfer.setData("text/plain", String(item.id)); e.dataTransfer.effectAllowed = "move"; }}>
       <div className="flex items-start justify-between gap-2">
-        <Link className="font-semibold leading-snug hover:text-lapis"
+        <GripVertical size={15} className="mt-0.5 -ml-1 shrink-0 text-muted" aria-hidden="true" />
+        <Link className="flex-1 font-semibold leading-snug hover:text-lapis" draggable={false}
           to={`/app/colleges/${item.collegeId}?role=${item.roleCode}&openings=${item.openings}&offer=${item.offerLpa}`}>
           {item.collegeName}
         </Link>

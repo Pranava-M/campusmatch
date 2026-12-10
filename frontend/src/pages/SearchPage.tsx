@@ -1,10 +1,13 @@
-import { Check, Plus } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Box, Check, Map as MapIcon, Plus } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import CampusMap from "../components/CampusMap";
 import HiringSentence from "../components/HiringSentence";
 import { ScoreBar, VerdictTag } from "../components/ScoreParts";
+import { useToast } from "../components/Toast";
+import { CountUp, itemVariants, listVariants } from "../lib/anim";
 import { km, lpa, pct, share } from "../lib/format";
 import type { CampusScore, City, Role, SearchRequest, SearchResponse } from "../types";
 
@@ -29,6 +32,8 @@ export function detailLink(id: number, req: SearchRequest) {
 
 type Sort = "score" | "distance" | "median";
 
+const CampusScene = lazy(() => import("../components/CampusScene"));
+
 export default function SearchPage() {
   const [params, setParams] = useSearchParams();
   const request = useMemo(() => fromParams(params), [params]);
@@ -41,6 +46,8 @@ export default function SearchPage() {
   const [activeId, setActiveId] = useState<number | null>(null);
   const [sort, setSort] = useState<Sort>("score");
   const rowRefs = useRef(new Map<number, HTMLElement>());
+  const [view, setView] = useState<"map" | "3d">("map");
+  const toast = useToast();
 
   useEffect(() => {
     Promise.all([api.cities(), api.roles(), api.shortlist()])
@@ -73,8 +80,13 @@ export default function SearchPage() {
 
   async function shortlist(c: CampusScore) {
     if (!request) return;
-    await api.addToShortlist(c.collegeId, request.roleCode, request.openings, request.offerLpa);
-    setOnList((s) => new Set(s).add(`${c.collegeId}-${request.roleCode}`));
+    try {
+      await api.addToShortlist(c.collegeId, request.roleCode, request.openings, request.offerLpa);
+      setOnList((s) => new Set(s).add(`${c.collegeId}-${request.roleCode}`));
+      toast(`Added ${c.name} to your shortlist`);
+    } catch (e) {
+      toast((e as Error).message, "error");
+    }
   }
 
   function focusRow(id: number) {
@@ -123,6 +135,8 @@ export default function SearchPage() {
         </p>
       )}
 
+      {busy && !result && <ResultsSkeleton />}
+
       {!request && !error && (
         <p className="px-5 py-16 text-ink-soft sm:px-10">
           Fill in the sentence and press Find campuses to rank colleges for your role and offer.
@@ -153,24 +167,58 @@ export default function SearchPage() {
               </p>
             )}
 
-            <ol className="space-y-3">
+            <motion.ol key={`${params.toString()}-${sort}`} className="space-y-3" variants={listVariants}
+              initial="hidden" animate="show">
               {sorted.map((c, i) => (
-                <li key={c.collegeId}
+                <motion.li key={c.collegeId} variants={itemVariants}
+                  whileHover={{ y: -2, boxShadow: "0 10px 30px rgba(20,32,46,0.08)" }}
                   ref={(el) => { if (el) rowRefs.current.set(c.collegeId, el); else rowRefs.current.delete(c.collegeId); }}
                   className={`card p-5 transition-[border-color] ${activeId === c.collegeId ? "border-lapis" : ""}`}
                   onMouseEnter={() => setActiveId(c.collegeId)}>
                   <ResultRow rank={i + 1} c={c} request={request}
                     listed={onList.has(`${c.collegeId}-${request.roleCode}`)} onShortlist={() => shortlist(c)} />
-                </li>
+                </motion.li>
               ))}
-            </ol>
+            </motion.ol>
           </section>
 
           <aside className="space-y-5 xl:sticky xl:top-6 xl:self-start">
             <PlanCard result={result} request={request} />
             <div className="card overflow-hidden">
-              <CampusMap center={[result.centerLatitude, result.centerLongitude]} radiusKm={result.radiusKm}
-                results={result.results} activeId={activeId} onSelect={focusRow} />
+              <div className="flex items-center justify-between border-b border-line-soft px-3 py-2">
+                <p className="text-sm font-semibold">Where they are</p>
+                <div className="relative flex rounded-md bg-line-soft p-0.5 text-sm" role="tablist" aria-label="View">
+                  {(["map", "3d"] as const).map((v) => (
+                    <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}
+                      className={`relative flex items-center gap-1.5 rounded px-2.5 py-1 ${view === v ? "text-ink" : "text-muted"}`}>
+                      {view === v && <motion.span layoutId="view-pill" className="absolute inset-0 rounded bg-surface shadow-sm"
+                        transition={{ type: "spring", stiffness: 500, damping: 35 }} />}
+                      <span className="relative flex items-center gap-1.5">
+                        {v === "map" ? <MapIcon size={14} /> : <Box size={14} />}{v === "map" ? "Map" : "3D"}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <AnimatePresence mode="wait">
+                <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}>
+                  {view === "map" ? (
+                    <CampusMap center={[result.centerLatitude, result.centerLongitude]} radiusKm={result.radiusKm}
+                      results={result.results} activeId={activeId} onSelect={focusRow} />
+                  ) : (
+                    <Suspense fallback={<div className="h-[320px] bg-line-soft/60" />}>
+                      <CampusScene className="h-[320px]" radiusKm={result.radiusKm} labels={2} activeKey={activeId}
+                        onSelect={(k) => focusRow(Number(k))}
+                        campuses={result.results.map((c) => ({
+                          key: c.collegeId, name: c.name, score: c.score, verdict: c.verdict,
+                          x: (c.longitude - result.centerLongitude) * 111 * Math.cos((result.centerLatitude * Math.PI) / 180),
+                          z: -(c.latitude - result.centerLatitude) * 111,
+                        }))} />
+                    </Suspense>
+                  )}
+                </motion.div>
+              </AnimatePresence>
               <p className="px-4 py-2.5 text-[0.8rem] text-muted">
                 Green is a strong match, blue a good one, grey fair or weak. Red means your offer is below that campus's market.
               </p>
@@ -195,11 +243,14 @@ function ResultRow({ rank, c, request, listed, onShortlist }: {
         </h2>
         <p className="text-sm text-muted">
           {km(c.distanceKm)} from the centre{c.naacGrade ? `, NAAC ${c.naacGrade}` : ""}
-          {c.nirfRank ? `, NIRF #${c.nirfRank}` : ""}
+          {c.nirfRank && c.nirfRank < 300 ? `, NIRF ${c.nirfRank > 100 ? `${c.nirfRank}+` : `#${c.nirfRank}`}` : ""}
+          {c.dataLevel === "COLLEGE" && (
+            <span className="ml-2 rounded bg-line-soft px-1.5 py-0.5 text-[0.75rem] text-ink-soft">College-wide data</span>
+          )}
         </p>
       </div>
       <div className="text-right">
-        <p className="font-display text-[2.1rem] leading-none font-bold num">{c.score}</p>
+        <p className="font-display text-[2.1rem] leading-none font-bold num"><CountUp value={c.score} /></p>
         <div className="mt-1.5"><VerdictTag verdict={c.verdict} label={c.verdictLabel} /></div>
       </div>
 
@@ -228,6 +279,23 @@ function ResultRow({ rank, c, request, listed, onShortlist }: {
   );
 }
 
+function ResultsSkeleton() {
+  return (
+    <div className="grid gap-8 px-5 py-8 sm:px-10 xl:grid-cols-[minmax(0,1fr)_400px]" aria-hidden="true">
+      <div className="space-y-3">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="card space-y-3 p-5">
+            <div className="flex justify-between"><div className="shimmer h-5 w-2/5 rounded" /><div className="shimmer h-8 w-12 rounded" /></div>
+            <div className="shimmer h-2 w-full rounded" />
+            <div className="grid grid-cols-4 gap-4">{[0, 1, 2, 3].map((j) => <div key={j} className="shimmer h-8 rounded" />)}</div>
+          </div>
+        ))}
+      </div>
+      <div className="space-y-5"><div className="card shimmer h-48" /><div className="card shimmer h-80" /></div>
+    </div>
+  );
+}
+
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
@@ -246,19 +314,21 @@ function PlanCard({ result, request }: { result: SearchResponse; request: Search
       <p className="mt-1 text-sm text-ink-soft">{plan.summary}</p>
       <div className="mt-4 h-2 overflow-hidden rounded-[3px] bg-line-soft" role="img"
         aria-label={`${plan.covered} of ${plan.openings} openings covered`}>
-        <div className="h-full bg-good" style={{ width: `${filled}%` }} />
+        <motion.div className="h-full bg-good" initial={{ width: 0 }} animate={{ width: `${filled}%` }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.2 }} />
       </div>
       <p className="mt-1.5 text-[0.8rem] text-muted num">{plan.covered} of {plan.openings} openings covered</p>
       {plan.stops.length > 0 && (
-        <ol className="mt-4 divide-y divide-line-soft border-t border-line-soft">
+        <motion.ol className="mt-4 divide-y divide-line-soft border-t border-line-soft" variants={listVariants}
+          initial="hidden" animate="show">
           {plan.stops.map((s, i) => (
-            <li key={s.collegeId} className="flex items-baseline gap-3 py-2.5 text-sm">
+            <motion.li variants={itemVariants} key={s.collegeId} className="flex items-baseline gap-3 py-2.5 text-sm">
               <span className="text-muted num">{i + 1}</span>
               <Link to={detailLink(s.collegeId, request)} className="min-w-0 flex-1 truncate hover:text-lapis">{s.name}</Link>
               <span className="whitespace-nowrap font-semibold num">{s.expectedHires} {s.expectedHires === 1 ? "hire" : "hires"}</span>
-            </li>
+            </motion.li>
           ))}
-        </ol>
+        </motion.ol>
       )}
       <p className="mt-3 text-[0.78rem] text-muted">
         Assumes about 1 in 10 interested graduates applies, clears your rounds and accepts.

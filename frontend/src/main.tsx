@@ -5,6 +5,8 @@ import { StrictMode, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, RequireAuth } from "./auth";
+import { ToastProvider } from "./components/Toast";
+import { MotionConfig } from "motion/react";
 import AppLayout from "./components/AppLayout";
 import { LoginPage, RegisterPage } from "./pages/AuthPages";
 import LandingPage from "./pages/LandingPage";
@@ -15,6 +17,8 @@ const AdminPage = lazy(() => import("./pages/AdminPage"));
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
+    <MotionConfig reducedMotion="user">
+    <ToastProvider>
     <BrowserRouter>
       <AuthProvider>
         <Routes>
@@ -32,5 +36,7 @@ createRoot(document.getElementById("root")!).render(
         </Routes>
       </AuthProvider>
     </BrowserRouter>
+    </ToastProvider>
+    </MotionConfig>
   </StrictMode>,
 );

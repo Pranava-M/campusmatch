@@ -1,30 +1,33 @@
 [
-  {"city": "Coimbatore", "role": "Frontend Developer", "openings": 10, "offerLpa": 6.5, "median": 5.18, "sigma": 0.43, "topName": "Mill City Institute of Technology", "campuses": [
-      {"name": "Mill City Institute of Technology", "x": -1.4, "z": 10.4, "score": 88, "verdict": "STRONG", "label": "Strong match", "distanceKm": 10.5},
-      {"name": "Orchid Valley College of Engineering", "x": 18.7, "z": -12.2, "score": 84, "verdict": "STRONG", "label": "Strong match", "distanceKm": 22.3},
-      {"name": "Riverbend College of Technology", "x": 10.8, "z": 24.8, "score": 82, "verdict": "STRONG", "label": "Strong match", "distanceKm": 27.1},
-      {"name": "Banyan Institute of Technology", "x": -10.8, "z": 9.5, "score": 81, "verdict": "STRONG", "label": "Strong match", "distanceKm": 14.4},
-      {"name": "Nilgiri Foothills Institute of Technology", "x": -6.2, "z": -12.2, "score": 80, "verdict": "STRONG", "label": "Strong match", "distanceKm": 13.7},
-      {"name": "Westgate Engineering College", "x": 3.2, "z": 33.4, "score": 79, "verdict": "GOOD", "label": "Good match", "distanceKm": 33.6},
-      {"name": "Sunpeak University of Engineering", "x": -7.9, "z": -3.1, "score": 76, "verdict": "GOOD", "label": "Good match", "distanceKm": 8.5},
-      {"name": "Silverline College of Engineering", "x": -3.1, "z": -11.6, "score": 75, "verdict": "OFFER_BELOW_MARKET", "label": "Offer below this campus's market", "distanceKm": 12.0}
+  {"city": "Coimbatore", "role": "Frontend Developer", "openings": 10, "offerLpa": 6.5, "median": 3.00, "sigma": 0.35, "topName": "Karunya Institute of Technology and Sciences", "campuses": [
+      {"name": "Karunya Institute of Technology and Sciences", "x": -23.1, "z": 8.9, "score": 89, "verdict": "STRONG", "label": "Strong match", "distanceKm": 24.8, "median": 3.00, "sigma": 0.35, "pct": 0.99, "parts": [30,18,20,10,11]},
+      {"name": "Kumaraguru College of Technology", "x": 3.6, "z": -6.8, "score": 81, "verdict": "STRONG", "label": "Strong match", "distanceKm": 7.7, "median": 5.00, "sigma": 0.35, "pct": 0.77, "parts": [30,17,20,6,8]},
+      {"name": "Sri Krishna College of Engineering and Technology", "x": -0.1, "z": 8.7, "score": 75, "verdict": "GOOD", "label": "Good match", "distanceKm": 8.7, "median": 7.00, "sigma": 0.35, "pct": 0.42, "parts": [13,23,20,6,13]},
+      {"name": "Coimbatore Institute of Technology", "x": 7.8, "z": -1.3, "score": 74, "verdict": "GOOD", "label": "Good match", "distanceKm": 7.9, "median": 6.80, "sigma": 0.35, "pct": 0.45, "parts": [15,22,20,6,11]},
+      {"name": "PSG College of Technology", "x": 5.1, "z": -0.9, "score": 68, "verdict": "GOOD", "label": "Good match", "distanceKm": 5.2, "median": 7.00, "sigma": 0.35, "pct": 0.42, "parts": [13,16,20,6,13]}
     ]},
-  {"city": "Bengaluru", "role": "Data Analyst", "openings": 25, "offerLpa": 7.0, "median": 6.05, "sigma": 0.43, "topName": "Jacaranda Institute of Technology", "campuses": [
-      {"name": "Jacaranda Institute of Technology", "x": 4.0, "z": 13.2, "score": 80, "verdict": "STRONG", "label": "Strong match", "distanceKm": 13.8},
-      {"name": "Lakeview College of Engineering", "x": 0.5, "z": -25.2, "score": 80, "verdict": "STRONG", "label": "Strong match", "distanceKm": 25.3},
-      {"name": "Redwood College of Engineering", "x": -22.4, "z": -5.2, "score": 77, "verdict": "GOOD", "label": "Good match", "distanceKm": 23.1},
-      {"name": "Granite Ridge Engineering College", "x": 3.6, "z": -15.0, "score": 73, "verdict": "GOOD", "label": "Good match", "distanceKm": 15.5},
-      {"name": "Hilltop University of Engineering", "x": -6.4, "z": 25.2, "score": 71, "verdict": "OFFER_BELOW_MARKET", "label": "Offer below this campus's market", "distanceKm": 26.0},
-      {"name": "Silicon Plateau Institute of Technology", "x": 0.7, "z": 3.7, "score": 69, "verdict": "GOOD", "label": "Good match", "distanceKm": 3.8},
-      {"name": "Northstar Institute of Technology", "x": -13.3, "z": 0.7, "score": 68, "verdict": "OFFER_BELOW_MARKET", "label": "Offer below this campus's market", "distanceKm": 13.3}
+  {"city": "Chennai", "role": "Java Backend Developer", "openings": 25, "offerLpa": 6.0, "median": 5.40, "sigma": 0.35, "topName": "Rajalakshmi Engineering College", "campuses": [
+      {"name": "Rajalakshmi Engineering College", "x": -28.8, "z": 8.3, "score": 87, "verdict": "STRONG", "label": "Strong match", "distanceKm": 30.1, "median": 5.40, "sigma": 0.35, "pct": 0.62, "parts": [25,22,20,9,11]},
+      {"name": "Saveetha Institute of Medical and Technical Sciences", "x": -27.4, "z": 6.2, "score": 85, "verdict": "STRONG", "label": "Strong match", "distanceKm": 28.2, "median": 4.72, "sigma": 0.35, "pct": 0.75, "parts": [30,10,20,10,15]},
+      {"name": "SRM Institute of Science and Technology", "x": -24.5, "z": 28.8, "score": 81, "verdict": "STRONG", "label": "Strong match", "distanceKm": 37.9, "median": 6.20, "sigma": 0.35, "pct": 0.46, "parts": [16,24,20,6,15]},
+      {"name": "Vel Tech Rangarajan Dr. Sagunthala R&D Institute of Science and Technology", "x": -18.7, "z": -10.2, "score": 71, "verdict": "GOOD", "label": "Good match", "distanceKm": 21.3, "median": 4.00, "sigma": 0.35, "pct": 0.88, "parts": [30,4,20,4,13]},
+      {"name": "Sathyabama Institute of Science and Technology", "x": -5.3, "z": 23.3, "score": 57, "verdict": "FAIR", "label": "Fair match", "distanceKm": 23.9, "median": 6.00, "sigma": 0.35, "pct": 0.50, "parts": [18,6,20,0,13]},
+      {"name": "Anna University", "x": -3.8, "z": 8.0, "score": 53, "verdict": "OFFER_BELOW_MARKET", "label": "Offer below this campus's market", "distanceKm": 8.8, "median": 8.00, "sigma": 0.35, "pct": 0.21, "parts": [0,15,13,10,15]},
+      {"name": "Sri Sivasubramaniya Nadar College of Engineering", "x": -8.1, "z": 36.8, "score": 41, "verdict": "OFFER_BELOW_MARKET", "label": "Offer below this campus's market", "distanceKm": 37.7, "median": 8.60, "sigma": 0.35, "pct": 0.15, "parts": [0,17,5,4,15]},
+      {"name": "Indian Institute of Technology Madras", "x": -4.0, "z": 10.1, "score": 38, "verdict": "OFFER_BELOW_MARKET", "label": "Offer below this campus's market", "distanceKm": 10.9, "median": 17.50, "sigma": 0.35, "pct": 0.00, "parts": [0,17,0,6,15]}
     ]},
-  {"city": "Pune", "role": "Embedded Systems Engineer", "openings": 6, "offerLpa": 5.0, "median": 3.83, "sigma": 0.52, "topName": "Plateau University of Technology", "campuses": [
-      {"name": "Plateau University of Technology", "x": 5.3, "z": -1.5, "score": 79, "verdict": "GOOD", "label": "Good match", "distanceKm": 5.5},
-      {"name": "Bluebell Institute of Technology", "x": -4.4, "z": -5.1, "score": 78, "verdict": "GOOD", "label": "Good match", "distanceKm": 6.7},
-      {"name": "Riverside College of Engineering", "x": -1.6, "z": 17.9, "score": 69, "verdict": "GOOD", "label": "Good match", "distanceKm": 18.0},
-      {"name": "Western Ghats Institute of Technology", "x": 1.5, "z": 5.8, "score": 68, "verdict": "GOOD", "label": "Good match", "distanceKm": 6.0},
-      {"name": "Fort Hill Institute of Technology", "x": -15.3, "z": 1.4, "score": 65, "verdict": "OFFER_BELOW_MARKET", "label": "Offer below this campus's market", "distanceKm": 15.4},
-      {"name": "Monsoon Valley College of Engineering", "x": 16.8, "z": 4.9, "score": 65, "verdict": "OFFER_BELOW_MARKET", "label": "Offer below this campus's market", "distanceKm": 17.5},
-      {"name": "Kingfisher College of Engineering", "x": -14.8, "z": 1.8, "score": 61, "verdict": "OFFER_BELOW_MARKET", "label": "Offer below this campus's market", "distanceKm": 15.0}
+  {"city": "Bengaluru", "role": "Data Analyst", "openings": 15, "offerLpa": 8.0, "median": 7.50, "sigma": 0.35, "topName": "M. S. Ramaiah Institute of Technology", "campuses": [
+      {"name": "M. S. Ramaiah Institute of Technology", "x": -3.2, "z": -6.5, "score": 73, "verdict": "GOOD", "label": "Good match", "distanceKm": 7.3, "median": 7.50, "sigma": 0.35, "pct": 0.57, "parts": [22,15,20,3,13]},
+      {"name": "Christ University", "x": -16.9, "z": 11.9, "score": 73, "verdict": "GOOD", "label": "Good match", "distanceKm": 20.8, "median": 5.00, "sigma": 0.35, "pct": 0.91, "parts": [30,0,20,10,13]},
+      {"name": "R. V. College of Engineering", "x": -10.4, "z": 5.3, "score": 61, "verdict": "OFFER_BELOW_MARKET", "label": "Offer below this campus's market", "distanceKm": 11.7, "median": 9.00, "sigma": 0.35, "pct": 0.37, "parts": [10,15,20,5,11]},
+      {"name": "Jain University", "x": -16.7, "z": 36.5, "score": 59, "verdict": "FAIR", "label": "Fair match", "distanceKm": 40.2, "median": 7.56, "sigma": 0.35, "pct": 0.56, "parts": [22,0,20,4,13]},
+      {"name": "PES University", "x": -6.5, "z": 4.1, "score": 42, "verdict": "OFFER_BELOW_MARKET", "label": "Offer below this campus's market", "distanceKm": 7.7, "median": 12.80, "sigma": 0.35, "pct": 0.09, "parts": [0,12,9,10,11]}
+    ]},
+  {"city": "Hyderabad", "role": "Full Stack Developer", "openings": 12, "offerLpa": 6.5, "median": 4.50, "sigma": 0.35, "topName": "VNR Vignana Jyothi Institute of Engineering and Technology", "campuses": [
+      {"name": "VNR Vignana Jyothi Institute of Engineering and Technology", "x": -10.6, "z": -17.2, "score": 77, "verdict": "GOOD", "label": "Good match", "distanceKm": 20.2, "median": 4.50, "sigma": 0.35, "pct": 0.85, "parts": [30,11,20,8,8]},
+      {"name": "Jawaharlal Nehru Technological University Hyderabad", "x": -10.1, "z": -12.0, "score": 75, "verdict": "GOOD", "label": "Good match", "distanceKm": 15.7, "median": 5.00, "sigma": 0.35, "pct": 0.77, "parts": [30,2,20,10,13]},
+      {"name": "Chaitanya Bharathi Institute of Technology", "x": -17.7, "z": -0.8, "score": 63, "verdict": "FAIR", "label": "Fair match", "distanceKm": 17.8, "median": 6.00, "sigma": 0.35, "pct": 0.59, "parts": [23,11,20,1,8]},
+      {"name": "International Institute of Information Technology Hyderabad", "x": -14.6, "z": -6.7, "score": 47, "verdict": "OFFER_BELOW_MARKET", "label": "Offer below this campus's market", "distanceKm": 16.1, "median": 32.00, "sigma": 0.35, "pct": 0.00, "parts": [0,25,0,7,15]},
+      {"name": "Indian Institute of Technology Hyderabad", "x": -38.5, "z": -23.1, "score": 33, "verdict": "OFFER_BELOW_MARKET", "label": "Offer below this campus's market", "distanceKm": 45.0, "median": 21.00, "sigma": 0.35, "pct": 0.00, "parts": [0,17,0,1,15]}
     ]}
 ]
