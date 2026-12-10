@@ -7,7 +7,9 @@
       "request": "launch",
       "mainClass": "com.campusmatch.CampusMatchApplication",
       "projectName": "campusmatch-backend",
-      "cwd": "${workspaceFolder}/backend"
+      "cwd": "${workspaceFolder}/backend",
+      "vmArgs": "-Dnet.bytebuddy.experimental=true",
+      "console": "integratedTerminal"
     }
   ]
 }
