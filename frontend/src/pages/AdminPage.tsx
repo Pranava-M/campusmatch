@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../api";
-import type { AdminCollege, ImportResult } from "../types";
+import type { AdminCollege, ImportResult, DirectoryStatus } from "../types";
 
 const UPLOADS = [
   {
@@ -32,6 +32,7 @@ export default function AdminPage() {
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         {UPLOADS.map((u) => <UploadCard key={u.kind} {...u} onDone={reload} />)}
       </div>
+      <DirectoryCard />
 
       <section className="card mt-7 overflow-x-auto p-6">
         <h2 className="text-lg font-bold">{colleges.length} colleges</h2>
@@ -109,5 +110,40 @@ function UploadCard({ kind, title, columns, note, onDone }: (typeof UPLOADS)[num
         </div>
       )}
     </form>
+  );
+}
+
+/** The OpenStreetMap directory of colleges without placement data: progress, and a button to fetch it again. */
+function DirectoryCard() {
+  const [status, setStatus] = useState<DirectoryStatus | null>(null);
+  useEffect(() => {
+    let live = true;
+    const tick = () => api.directory().then((s) => live && setStatus(s)).catch(() => undefined);
+    tick();
+    const t = setInterval(tick, 4000);
+    return () => { live = false; clearInterval(t); };
+  }, []);
+  const running = status?.state === "running";
+  return (
+    <section className="card mt-5 flex flex-wrap items-center justify-between gap-4 p-6">
+      <div>
+        <h2 className="text-lg font-bold">College directory from OpenStreetMap</h2>
+        <p className="mt-1 max-w-2xl text-sm text-ink-soft">
+          Engineering and technical colleges across India that publish no placement figures. They appear on maps and
+          in search, but are never scored. {status && <>Listed now: <strong className="num">{status.listed.toLocaleString("en-IN")}</strong>.</>}
+        </p>
+        {status?.message && (
+          <p className={`mt-2 flex items-center gap-2 text-sm ${status.state === "failed" ? "text-warn" : "text-muted"}`}>
+            {running && <span className="relative flex h-2.5 w-2.5"><span className="pulse-ring absolute inset-0 rounded-full bg-lapis" /><span className="relative h-2.5 w-2.5 rounded-full bg-lapis" /></span>}
+            {status.message}
+          </p>
+        )}
+      </div>
+      <button className="btn btn-quiet" disabled={running}
+        onClick={() => fetch("/api/admin/directory/import", { method: "POST", headers: { Authorization: `Bearer ${localStorage.getItem("campusmatch.token")}` } })
+          .then((r) => r.json()).then(setStatus)}>
+        {running ? "Fetching" : "Fetch again"}
+      </button>
+    </section>
   );
 }

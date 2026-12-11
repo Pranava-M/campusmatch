@@ -93,19 +93,29 @@ public class DirectoryImporter {
     }
 
     private void run() {
-        try {
-            List<JsonNode> elements = new ArrayList<>();
-            for (int i = 0; i < TILES.size(); i++) {
-                status.set(new Status("running", 0, "Fetching part " + (i + 1) + " of " + TILES.size() + " from OpenStreetMap"));
-                fetch(QUERY.formatted(TILES.get(i))).path("elements").forEach(elements::add);
+        List<String> todo = new ArrayList<>(TILES);
+        int added = 0;
+        // Each part is saved as soon as it arrives; parts that fail are tried again after the others
+        for (int pass = 1; pass <= 3 && !todo.isEmpty(); pass++) {
+            List<String> failed = new ArrayList<>();
+            for (int i = 0; i < todo.size(); i++) {
+                status.set(new Status("running", 0, "Fetching part " + (i + 1) + " of " + todo.size()
+                        + (pass > 1 ? " (retry " + pass + ")" : "") + " from OpenStreetMap"));
+                try {
+                    List<JsonNode> elements = new ArrayList<>();
+                    fetch(QUERY.formatted(todo.get(i))).path("elements").forEach(elements::add);
+                    added += store(elements);
+                } catch (Exception e) {
+                    failed.add(todo.get(i));
+                    log.warn("College directory: part {} failed: {}", todo.get(i), e.getMessage());
+                }
             }
-            int added = store(elements);
-            status.set(new Status("done", 0, "Added or updated " + added + " listed colleges"));
-            log.info("College directory: {} listed colleges from OpenStreetMap", added);
-        } catch (Exception e) {
-            status.set(new Status("failed", 0, e.getMessage()));
-            log.warn("College directory import failed: {}", e.getMessage());
+            todo = failed;
         }
+        String msg = "Added or updated " + added + " listed colleges"
+                + (todo.isEmpty() ? "" : "; " + todo.size() + " of " + TILES.size() + " parts could not be fetched, run it again later");
+        status.set(new Status(todo.isEmpty() ? "done" : "partial", 0, msg));
+        log.info("College directory: {}", msg);
     }
 
     /** Tries each server, and if all are busy waits and tries again, for up to about ten minutes. */
@@ -113,8 +123,8 @@ public class DirectoryImporter {
         HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build();
         String body = "data=" + URLEncoder.encode(query, StandardCharsets.UTF_8);
         Exception last = null;
-        for (int round = 0; round < 6; round++) {
-          if (round > 0) Thread.sleep(60_000L);
+        for (int round = 0; round < 3; round++) {
+          if (round > 0) Thread.sleep(30_000L);
           for (String url : ENDPOINTS) {
             try {
                 HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(300))
