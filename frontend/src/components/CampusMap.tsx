@@ -1,6 +1,6 @@
 import "leaflet/dist/leaflet.css";
 import { Circle, CircleMarker, MapContainer, TileLayer, Tooltip } from "react-leaflet";
-import type { CampusScore } from "../types";
+import type { CampusScore, Listing } from "../types";
 
 interface Props {
   center: [number, number];
@@ -8,6 +8,8 @@ interface Props {
   results: CampusScore[];
   activeId: number | null;
   onSelect: (id: number) => void;
+  /** Campuses without placement data: drawn as small grey dots under the scored ones. */
+  listed?: Listing[];
 }
 
 function colorFor(c: CampusScore) {
@@ -18,10 +20,10 @@ function colorFor(c: CampusScore) {
   return "#6b788c";
 }
 
-export default function CampusMap({ center, radiusKm, results, activeId, onSelect }: Props) {
+export default function CampusMap({ center, radiusKm, results, activeId, onSelect, listed = [] }: Props) {
   const zoom = radiusKm <= 25 ? 11 : radiusKm <= 50 ? 10 : radiusKm <= 100 ? 9 : 8;
   return (
-    <MapContainer key={`${center.join()}-${radiusKm}`} center={center} zoom={zoom} scrollWheelZoom={false}
+    <MapContainer key={`${center.join()}-${radiusKm}`} center={center} zoom={zoom} scrollWheelZoom={false} preferCanvas
       className="h-[320px] w-full rounded-[var(--radius-card)]">
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -29,6 +31,14 @@ export default function CampusMap({ center, radiusKm, results, activeId, onSelec
       />
       <Circle center={center} radius={radiusKm * 1000}
         pathOptions={{ color: "#14202e", weight: 1, dashArray: "4 6", fillOpacity: 0.03 }} />
+      {listed.map((l) => (
+        <CircleMarker key={`l${l.id}`} center={[l.latitude, l.longitude]} radius={3.5}
+          pathOptions={{ color: "#ffffff", weight: 1, fillColor: "#8a97a8", fillOpacity: 0.75 }}>
+          <Tooltip direction="top" offset={[0, -4]}>
+            <strong>{l.name}</strong><br />No published placement data
+          </Tooltip>
+        </CircleMarker>
+      ))}
       {results.map((c) => (
         <CircleMarker
           key={c.collegeId}

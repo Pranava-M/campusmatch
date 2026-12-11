@@ -1,8 +1,9 @@
-import { Compass, Database, ListChecks, LogOut, Search } from "lucide-react";
+import { Compass, Database, ListChecks, LogOut, Search, SearchCheck } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Suspense, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
+import CommandPalette from "./CommandPalette";
 import Contours from "./Contours";
 import Logo from "./Logo";
 
@@ -48,7 +49,12 @@ export default function AppLayout() {
             Sign out
           </button>
         </div>
-        <p className="relative mt-10 hidden px-3 text-[0.75rem] font-semibold text-white/40 lg:block">Campus hiring</p>
+        <button onClick={() => window.dispatchEvent(new Event("campusmatch:palette"))}
+          className="relative mt-8 hidden items-center gap-2 rounded-lg bg-white/6 px-3 py-2 text-left text-sm text-white/60 ring-1 ring-white/10 transition-colors hover:bg-white/10 hover:text-white lg:flex">
+          <SearchCheck size={15} /> <span className="flex-1">Jump to</span>
+          <kbd className="rounded bg-white/10 px-1.5 text-[0.7rem]">Ctrl K</kbd>
+        </button>
+        <p className="relative mt-6 hidden px-3 text-[0.75rem] font-semibold text-white/40 lg:block">Campus hiring</p>
         <nav className="relative mt-4 flex gap-1 overflow-x-auto lg:mt-2 lg:flex-col" aria-label="Main">
           <NavItem to="/app/search"><Search size={17} /> Find campuses</NavItem>
           <NavItem to="/app/explore"><Compass size={17} /> Explore India</NavItem>
@@ -71,6 +77,7 @@ export default function AppLayout() {
           </button>
         </div>
       </aside>
+      <CommandPalette />
       <main className="min-w-0">
         <AnimatePresence mode="wait">
           <motion.div key={location.pathname} initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}

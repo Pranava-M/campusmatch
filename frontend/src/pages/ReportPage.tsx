@@ -74,7 +74,7 @@ export default function ReportPage() {
               ["Campuses to visit", String(result.plan.stops.length)],
               ["Openings covered", `${result.plan.covered} of ${result.plan.openings}`],
             ].map(([k, v]) => (
-              <div key={k} className="rounded-xl bg-white/8 px-4 py-3 ring-1 ring-white/12">
+              <div key={k} data-tilt className="rounded-xl bg-white/8 px-4 py-3 ring-1 ring-white/12">
                 <dt className="text-[0.8rem] text-white/60">{k}</dt>
                 <dd className="font-display text-[1.5rem] font-bold num">{v}</dd>
               </div>

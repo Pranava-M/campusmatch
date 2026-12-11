@@ -119,6 +119,8 @@ export interface SearchResponse {
   collegesFound: number;
   results: CampusScore[];
   plan: HiringPlan;
+  listedFound?: number;
+  listed?: Listing[];
 }
 
 export interface BranchYear {
@@ -212,4 +214,21 @@ export interface CollegeSummary {
   institutionType: string | null;
   source: string | null;
   years: YearSummary[];
+}
+
+/** A campus that publishes no placement figures: listed from OpenStreetMap, never scored. */
+export interface Listing {
+  id: number;
+  name: string;
+  city: string;
+  latitude: number;
+  longitude: number;
+  distanceKm: number;
+  institutionType: string | null;
+}
+
+export interface DirectoryStatus {
+  state: "idle" | "running" | "done" | "failed";
+  listed: number;
+  message: string | null;
 }

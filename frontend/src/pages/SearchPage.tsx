@@ -75,11 +75,11 @@ export default function SearchPage() {
     return () => { cancelled = true; };
   }, [request]);
 
-  function submit(req: SearchRequest) {
+  function submit(req: SearchRequest, replace = false) {
     setParams({
       city: req.city, role: req.roleCode, radius: String(req.radiusKm),
       openings: String(req.openings), offer: String(req.offerLpa),
-    });
+    }, { replace });
   }
 
   async function shortlist(c: CampusScore) {
@@ -120,7 +120,7 @@ export default function SearchPage() {
     <div>
       <section className="relative overflow-hidden border-b border-line bg-surface">
         <div className="absolute inset-0 text-lapis [mask-image:linear-gradient(90deg,transparent_25%,black_70%)]">
-          <Contours key={request?.city ?? "none"} seed={seedOf(request?.city ?? "Coimbatore")} cx={0.84} cy={0.55} opacity={0.13} />
+          <Contours className="drift" key={request?.city ?? "none"} seed={seedOf(request?.city ?? "Coimbatore")} cx={0.84} cy={0.55} opacity={0.13} />
         </div>
         <div className="relative px-5 pt-7 pb-6 sm:px-10">
           <p className="eyebrow">Describe the hire. Every part is editable.</p>
@@ -147,6 +147,8 @@ export default function SearchPage() {
       {result && request && (
         <div className={`px-5 py-7 transition-opacity sm:px-10 ${busy ? "opacity-60" : ""}`}>
           <SummaryStrip result={result} />
+          <OfferWhatIf key={`${request.city}-${request.roleCode}-${request.radiusKm}`} result={result}
+            onChange={(offer) => submit({ ...request, offerLpa: offer }, true)} />
 
           <div className="mt-7 grid gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
           <section aria-label="Ranked campuses" className="min-w-0">
@@ -169,7 +171,7 @@ export default function SearchPage() {
               </div>
             )}
 
-            <motion.ol key={`${params.toString()}-${sort}`} className="space-y-4" variants={listVariants}
+            <motion.ol key={`${request.city}-${request.roleCode}-${request.radiusKm}-${request.openings}-${sort}`} className="space-y-4" variants={listVariants}
               initial="hidden" animate="show">
               {sorted.map((c, i) => (
                 <motion.li key={c.collegeId} variants={itemVariants} layout
@@ -186,6 +188,7 @@ export default function SearchPage() {
                 </motion.li>
               ))}
             </motion.ol>
+            {(result.listedFound ?? 0) > 0 && <ListedNearby result={result} />}
           </section>
 
           <AnimatePresence>
@@ -239,7 +242,7 @@ export default function SearchPage() {
                   transition={{ duration: 0.25 }}>
                   {view === "map" ? (
                     <CampusMap center={[result.centerLatitude, result.centerLongitude]} radiusKm={result.radiusKm}
-                      results={result.results} activeId={activeId} onSelect={focusRow} />
+                      results={result.results} activeId={activeId} onSelect={focusRow} listed={result.listed} />
                   ) : (
                     <Suspense fallback={<div className="h-[320px] bg-line-soft/60" />}>
                       <CampusScene className="h-[320px]" background="#ffffff" radiusKm={result.radiusKm} labels={2} activeKey={activeId}
@@ -267,6 +270,81 @@ export default function SearchPage() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Drag to try a different offer: results re-rank live and the rows glide to their new places. */
+function OfferWhatIf({ result, onChange }: { result: SearchResponse; onChange: (offer: number) => void }) {
+  const [value, setValue] = useState(result.offerLpa);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => setValue(result.offerLpa), [result.offerLpa]);
+  const medians = result.results.filter((c) => c.verdict !== "NO_PIPELINE").map((c) => c.medianLpa);
+  const max = Math.max(20, Math.ceil(Math.max(...medians, result.offerLpa) * 1.6));
+  const ready = result.results.filter((c) => c.offerPercentile >= 0.5 && c.verdict !== "NO_PIPELINE").length;
+  function set(v: number) {
+    setValue(v);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => onChange(v), 280);
+  }
+  return (
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
+      className="card mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 p-4">
+      <div className="min-w-[180px]">
+        <p className="eyebrow">What if you offered</p>
+        <p className="font-display text-[1.6rem] leading-tight font-bold text-[#a86f00] num">
+          <motion.span key={value} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="inline-block">
+            {value.toFixed(1)}
+          </motion.span> <span className="text-base text-muted">LPA</span>
+        </p>
+      </div>
+      <div className="min-w-[240px] flex-1">
+        <input type="range" className="offer-slider w-full" min={2} max={max} step={0.5} value={value}
+          aria-label="Try a different offer in lakhs per annum" onChange={(e) => set(Number(e.target.value))} />
+        <div className="mt-1 flex justify-between text-[0.72rem] text-muted num"><span>2 LPA</span><span>{max} LPA</span></div>
+      </div>
+      <p className="text-sm text-ink-soft">
+        Beats the median at <span className="font-semibold text-ink num">{ready}</span> of {medians.length} campuses.
+        Drag and watch the ranking change.
+      </p>
+    </motion.div>
+  );
+}
+
+function ListedNearby({ result }: { result: SearchResponse }) {
+  const [open, setOpen] = useState(false);
+  const listed = result.listed ?? [];
+  const shown = open ? listed : listed.slice(0, 6);
+  return (
+    <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+      className="card relative mt-6 overflow-hidden p-5" aria-label="Other campuses in range">
+      <div className="absolute inset-0 text-lapis"><Contours seed={77} rings={8} cx={1} cy={0} opacity={0.1} animate={false} /></div>
+      <div className="relative flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-lg font-bold">
+          {result.listedFound} more {result.listedFound === 1 ? "campus" : "campuses"} in range
+        </h2>
+        <p className="text-sm text-muted">Listed from OpenStreetMap. They publish no placement figures, so they are not scored.</p>
+      </div>
+      <motion.ul layout className="relative mt-4 grid gap-2 sm:grid-cols-2">
+        <AnimatePresence initial={false}>
+          {shown.map((l, i) => (
+            <motion.li key={l.id} layout initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }} transition={{ delay: Math.min(i, 10) * 0.02 }}
+              className="flex items-center justify-between gap-3 rounded-lg border border-line-soft bg-paper/70 px-3 py-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{l.name}</p>
+                <p className="text-[0.78rem] text-muted">{l.institutionType ?? "College"}, near {l.city}</p>
+              </div>
+              <span className="chip shrink-0"><MapPin size={12} /> {km(l.distanceKm)}</span>
+            </motion.li>
+          ))}
+        </AnimatePresence>
+      </motion.ul>
+      {listed.length > 6 && (
+        <button className="btn btn-quiet relative mt-4 text-sm" onClick={() => setOpen(!open)}>
+          {open ? "Show fewer" : `Show all ${listed.length}${(result.listedFound ?? 0) > listed.length ? " nearest" : ""}`}
+        </button>
+      )}
+    </motion.section>
   );
 }
 
@@ -328,7 +406,7 @@ function SummaryStrip({ result }: { result: SearchResponse }) {
   const covered = result.plan.openings ? result.plan.covered / result.plan.openings : 0;
   return (
     <motion.div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" variants={listVariants} initial="hidden" animate="show">
-      <motion.div variants={itemVariants} className="card flex min-w-0 items-center gap-4 p-4">
+      <motion.div variants={itemVariants} data-tilt className="card flex min-w-0 items-center gap-4 p-4">
         {best ? <ScoreDial components={best.components} score={best.score} size={60} verdict={best.verdict} /> : null}
         <div className="min-w-0">
           <p className="eyebrow">Best match</p>
@@ -336,12 +414,12 @@ function SummaryStrip({ result }: { result: SearchResponse }) {
           {best && <p className="text-[0.8rem] text-muted">{best.verdictLabel}, {km(best.distanceKm)} away</p>}
         </div>
       </motion.div>
-      <motion.div variants={itemVariants} className="card min-w-0 p-4">
+      <motion.div variants={itemVariants} data-tilt className="card min-w-0 p-4">
         <p className="eyebrow">Campuses in range</p>
         <p className="mt-1 font-display text-[2rem] leading-none font-bold num"><CountUp value={result.collegesFound} /></p>
         <p className="mt-1 text-[0.8rem] text-muted">within {result.radiusKm} km of {result.city}</p>
       </motion.div>
-      <motion.div variants={itemVariants} className="card min-w-0 p-4">
+      <motion.div variants={itemVariants} data-tilt className="card min-w-0 p-4">
         <p className="eyebrow">Medians in range vs your offer</p>
         <div className="relative mt-4 h-2 rounded-full bg-line-soft">
           {medians.map((m, i) => (
@@ -356,7 +434,7 @@ function SummaryStrip({ result }: { result: SearchResponse }) {
           <span className="font-semibold text-ink num">{lpa(result.offerLpa)}</span> beats the median at {beatsHalf} of {ranked.length}.
         </p>
       </motion.div>
-      <motion.div variants={itemVariants} className="card flex min-w-0 items-center gap-4 p-4">
+      <motion.div variants={itemVariants} data-tilt className="card flex min-w-0 items-center gap-4 p-4">
         <Ring value={covered} />
         <div>
           <p className="eyebrow">Openings covered</p>

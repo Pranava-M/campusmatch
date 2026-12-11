@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip } from "recharts";
+import Contours from "../components/Contours";
 import ScoreDial from "../components/ScoreDial";
 import { PART_COLOR, VerdictTag } from "../components/ScoreParts";
 import { lpa, plural } from "../lib/format";
@@ -68,12 +69,15 @@ export default function ComparePage() {
   ];
 
   return (
-    <div className="px-5 py-7 sm:px-10">
-      <button onClick={() => navigate(-1)} className="mb-5 inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink">
+    <div className="relative px-5 py-7 sm:px-10">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-56 text-lapis [mask-image:linear-gradient(180deg,black,transparent)]">
+        <Contours className="drift" seed={53} cx={0.9} cy={0.2} opacity={0.12} />
+      </div>
+      <button onClick={() => navigate(-1)} className="relative mb-5 inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink">
         <ArrowLeft size={15} /> Back to results
       </button>
-      <h1 className="text-[2.2rem] font-bold">Compare campuses</h1>
-      <p className="text-ink-soft">
+      <motion.h1 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative text-[2.2rem] font-bold">Compare campuses</motion.h1>
+      <p className="relative text-ink-soft">
         For {openings} {plural(role?.name ?? roleCode, openings)} at {lpa(offer)}. Dots mark the best value in each row.
       </p>
 

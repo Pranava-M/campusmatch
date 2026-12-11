@@ -99,7 +99,7 @@ export default function CollegePage() {
     <div>
       <section className="relative overflow-hidden border-b border-line bg-surface">
         <div className="absolute inset-0 text-lapis [mask-image:linear-gradient(90deg,transparent_35%,black_80%)]">
-          <Contours seed={college.id * 7 + 3} cx={0.86} cy={0.4} opacity={0.14} />
+          <Contours className="drift" seed={college.id * 7 + 3} cx={0.86} cy={0.4} opacity={0.14} />
         </div>
         <div className="relative px-5 pt-6 pb-7 sm:px-10">
           <button onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/app/search"))}
@@ -320,7 +320,7 @@ const TINT: Record<string, string> = {
 
 function Kpi({ icon, label, tint, children }: { icon: ReactNode; label: string; tint: string; children: ReactNode }) {
   return (
-    <motion.div variants={itemVariants} className="card flex items-center gap-3.5 p-4">
+    <motion.div variants={itemVariants} data-tilt className="card flex items-center gap-3.5 p-4">
       <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${TINT[tint]}`}>{icon}</span>
       <div>
         <dt className="text-[0.8rem] text-muted">{label}</dt>

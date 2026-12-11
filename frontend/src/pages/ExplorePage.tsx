@@ -39,6 +39,8 @@ export default function ExplorePage() {
   const [desc, setDesc] = useState(false);
   const [shown, setShown] = useState(25);
   const [hover, setHover] = useState<number | null>(null);
+  const [listed, setListed] = useState<[number, string, string, string, number, number, string | null][]>([]);
+  const [showListed, setShowListed] = useState(true);
 
   useEffect(() => {
     api.explore().then((list) => setAll(list.filter((c) => c.years.length > 0).map((c) => {
@@ -47,7 +49,14 @@ export default function ExplorePage() {
       const growth = first.medianLpa > 0 ? ((latest.medianLpa - first.medianLpa) / first.medianLpa) * 100 : 0;
       return { ...c, latest, growth };
     }))).catch((e) => setError(e.message));
+    api.listed().then(setListed).catch(() => setListed([]));
   }, []);
+
+  const listedShown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return listed.filter((l) => (state === "All states" || l[3] === state) &&
+      (!q || `${l[1]} ${l[2]} ${l[3]}`.toLowerCase().includes(q)));
+  }, [listed, state, query]);
 
   const states = useMemo(() => ["All states", ...[...new Set((all ?? []).map((c) => c.state))].sort()], [all]);
 
@@ -102,7 +111,7 @@ export default function ExplorePage() {
     <div>
       <section className="relative overflow-hidden border-b border-line bg-surface">
         <div className="absolute inset-0 text-lapis [mask-image:linear-gradient(90deg,transparent_30%,black_80%)]">
-          <Contours seed={41} cx={0.85} cy={0.45} opacity={0.14} />
+          <Contours className="drift" seed={41} cx={0.85} cy={0.45} opacity={0.14} />
         </div>
         <div className="relative px-5 pt-7 pb-6 sm:px-10">
           <p className="eyebrow flex items-center gap-1.5"><Sparkles size={14} className="text-marigold" /> Explore India</p>
@@ -113,13 +122,13 @@ export default function ExplorePage() {
           </p>
           <motion.dl className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5" variants={listVariants} initial="hidden" animate="show">
             {([
-              ["Colleges", stats?.colleges ?? 0, 0, ""],
-              ["States", stats?.states ?? 0, 0, ""],
+              ["Colleges with placement data", stats?.colleges ?? 0, 0, ""],
+              ["Listed campuses, no data", listedShown.length, 0, ""],
               ["Graduates, latest batch", stats?.grads ?? 0, 0, ""],
               ["Placed overall", stats?.rate ?? 0, 1, "%"],
               ["Typical median", stats?.median ?? 0, 1, " LPA"],
             ] as const).map(([label, value, dec, unit]) => (
-              <motion.div key={label} variants={itemVariants} className="card p-4">
+              <motion.div key={label} variants={itemVariants} data-tilt className="card p-4">
                 <dt className="text-[0.8rem] text-muted">{label}</dt>
                 <dd className="font-display text-[1.7rem] leading-tight font-bold num">
                   <CountUp value={value} decimals={dec} />{unit}
@@ -150,11 +159,25 @@ export default function ExplorePage() {
           <Reveal className="card overflow-hidden">
             <div className="flex items-center justify-between border-b border-line-soft px-4 py-2.5">
               <p className="text-sm font-semibold">Where they are</p>
-              <p className="text-[0.78rem] text-muted">Size is graduates. Darker is a higher placement rate.</p>
+              <div className="flex items-center gap-3">
+                <p className="hidden text-[0.78rem] text-muted md:block">Size is graduates. Darker places more.</p>
+                {listed.length > 0 && (
+                  <label className="flex cursor-pointer items-center gap-1.5 text-[0.8rem] font-semibold">
+                    <input type="checkbox" className="accent-lapis" checked={showListed} onChange={(e) => setShowListed(e.target.checked)} />
+                    + {listedShown.length.toLocaleString("en-IN")} listed
+                  </label>
+                )}
+              </div>
             </div>
-            <MapContainer center={[21.5, 79]} zoom={5} scrollWheelZoom={false} className="h-[430px] w-full">
+            <MapContainer center={[21.5, 79]} zoom={5} scrollWheelZoom={false} preferCanvas className="h-[430px] w-full">
               <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
+              {showListed && listedShown.map((l) => (
+                <CircleMarker key={`l${l[0]}`} center={[l[4], l[5]]} radius={2.6}
+                  pathOptions={{ stroke: false, fillColor: "#8a97a8", fillOpacity: 0.6 }}>
+                  <MapTip direction="top" offset={[0, -3]}><strong>{l[1]}</strong><br />{l[2]}, {l[3]}. No published placement data.</MapTip>
+                </CircleMarker>
+              ))}
               {rows.map((c) => (
                 <CircleMarker key={c.id} center={[c.latitude, c.longitude]}
                   radius={Math.max(5, Math.min(18, Math.sqrt(c.latest.graduating) / 3)) * (hover === c.id ? 1.35 : 1)}

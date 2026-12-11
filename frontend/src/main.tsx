@@ -3,6 +3,8 @@ import "@fontsource-variable/public-sans";
 import "./index.css";
 import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
+import ScrollProgress from "./components/ScrollProgress";
+import { installFx } from "./lib/fx";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, RequireAuth } from "./auth";
 import { ToastProvider } from "./components/Toast";
@@ -18,10 +20,13 @@ const ComparePage = lazy(() => import("./pages/ComparePage"));
 const ExplorePage = lazy(() => import("./pages/ExplorePage"));
 const ReportPage = lazy(() => import("./pages/ReportPage"));
 
+installFx();
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <MotionConfig reducedMotion="user">
     <ToastProvider>
+    <ScrollProgress />
     <BrowserRouter>
       <AuthProvider>
         <Routes>
