@@ -1,4 +1,7 @@
 {
+  // An empty java.home here overrides an outdated user-level java.home, so the Java extension
+  // falls back to its own built-in Java. Maven and run.ps1 pick their JDK separately.
+  "java.home": "",
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.compile.nullAnalysis.mode": "disabled",
   "files.exclude": {
