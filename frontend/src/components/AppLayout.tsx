@@ -1,30 +1,38 @@
-import { Compass, Database, ListChecks, LogOut, Search, SearchCheck } from "lucide-react";
+import { Compass, Database, Gauge, IndianRupee, KanbanSquare, LogOut, Map as MapIcon, Route, Search, SearchCheck } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Suspense, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import CommandPalette from "./CommandPalette";
-import Contours from "./Contours";
 import Logo from "./Logo";
+import ThemeToggle, { ThemeSwitch } from "./ThemeToggle";
+import { useTheme } from "../lib/theme";
 
-function NavItem({ to, children }: { to: string; children: ReactNode }) {
+function NavItem({ to, icon, children }: { to: string; icon: ReactNode; children: ReactNode }) {
   return (
     <NavLink to={to} className={({ isActive }) =>
-      `group relative flex shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-[0.95rem] transition-colors ${
-        isActive ? "font-semibold text-white" : "text-white/65 hover:text-white"}`}>
+      `relative flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[10px] px-3 py-2 text-[0.93rem] transition-colors ${
+        isActive ? "font-semibold text-ink" : "text-ink-soft hover:bg-line-soft/70 hover:text-ink"}`}>
       {({ isActive }) => (
         <>
           {isActive && (
-            <motion.span layoutId="nav-active"
-              className="absolute inset-0 rounded-lg bg-gradient-to-r from-white/14 to-white/4 ring-1 ring-white/10"
-              transition={{ type: "spring", stiffness: 500, damping: 38 }}>
-              <span className="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-marigold" />
-            </motion.span>
+            <motion.span layoutId="nav-active" className="absolute inset-0 rounded-[10px] bg-surface shadow-[var(--shadow-card)] ring-1 ring-line"
+              transition={{ type: "spring", stiffness: 520, damping: 40 }} />
           )}
-          <span className="relative flex items-center gap-3">{children}</span>
+          <span className={`relative ${isActive ? "text-lapis" : ""}`}>{icon}</span>
+          <span className="relative">{children}</span>
         </>
       )}
     </NavLink>
+  );
+}
+
+function Group({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="contents lg:block">
+      <p className="mt-6 mb-1.5 hidden px-3 text-[0.78rem] font-medium text-muted lg:block">{label}</p>
+      <div className="contents lg:flex lg:flex-col lg:gap-0.5">{children}</div>
+    </div>
   );
 }
 
@@ -36,54 +44,69 @@ export default function AppLayout() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [theme] = useTheme();
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
-      <aside className="relative flex flex-col overflow-hidden bg-ink-deep px-4 py-4 text-white lg:sticky lg:top-0 lg:h-screen lg:py-6">
-        <div className="absolute inset-x-0 bottom-0 hidden h-[55%] text-lapis-glow lg:block">
-          <Contours seed={3} rings={11} cx={0.2} cy={1.05} opacity={0.22} />
+    <div className="min-h-screen bg-paper lg:grid lg:grid-cols-[256px_1fr]">
+      <aside className="flex flex-col border-b border-line bg-paper px-3 py-3 lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-b-0 lg:px-4 lg:py-6">
+        <div className="flex items-center justify-between px-2 lg:block">
+          <NavLink to="/" aria-label="CampusMatch home"><Logo light={theme === "dark"} /></NavLink>
+          <div className="flex items-center gap-2 lg:hidden">
+            <ThemeToggle />
+            <button className="btn btn-quiet py-1.5 text-sm" onClick={() => { signOut(); navigate("/"); }}>Sign out</button>
+          </div>
         </div>
-        <div className="relative flex items-center justify-between lg:block">
-          <NavLink to="/" className="px-2"><Logo light /></NavLink>
-          <button className="text-white/70 hover:text-white lg:hidden" onClick={() => { signOut(); navigate("/"); }}>
-            Sign out
-          </button>
-        </div>
+
         <button onClick={() => window.dispatchEvent(new Event("campusmatch:palette"))}
-          className="relative mt-8 hidden items-center gap-2 rounded-lg bg-white/6 px-3 py-2 text-left text-sm text-white/60 ring-1 ring-white/10 transition-colors hover:bg-white/10 hover:text-white lg:flex">
+          className="mt-7 hidden items-center gap-2 rounded-[10px] border border-line bg-surface px-3 py-2 text-left text-sm text-muted transition-colors hover:border-ink-soft/40 hover:text-ink lg:flex">
           <SearchCheck size={15} /> <span className="flex-1">Jump to</span>
-          <kbd className="rounded bg-white/10 px-1.5 text-[0.7rem]">Ctrl K</kbd>
+          <kbd className="rounded-md border border-line px-1.5 font-sans text-[0.7rem]">Ctrl K</kbd>
         </button>
-        <p className="relative mt-6 hidden px-3 text-[0.75rem] font-semibold text-white/40 lg:block">Campus hiring</p>
-        <nav className="relative mt-4 flex gap-1 overflow-x-auto lg:mt-2 lg:flex-col" aria-label="Main">
-          <NavItem to="/app/search"><Search size={17} /> Find campuses</NavItem>
-          <NavItem to="/app/explore"><Compass size={17} /> Explore India</NavItem>
-          <NavItem to="/app/shortlist"><ListChecks size={17} /> Shortlist</NavItem>
-          {user?.role === "ADMIN" && <NavItem to="/app/admin"><Database size={17} /> Campus data</NavItem>}
+
+        <nav className="-mx-1 mt-3 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-1 lg:block lg:overflow-visible lg:p-0" aria-label="Main">
+          <div className="contents lg:mt-4 lg:flex lg:flex-col">
+            <NavItem to="/app/home" icon={<Gauge size={17} />}>Home</NavItem>
+          </div>
+          <Group label="Hiring">
+            <NavItem to="/app/search" icon={<Search size={17} />}>Find campuses</NavItem>
+            <NavItem to="/app/pipeline" icon={<KanbanSquare size={17} />}>Pipeline</NavItem>
+            <NavItem to="/app/planner" icon={<Route size={17} />}>Drive planner</NavItem>
+          </Group>
+          <Group label="Insights">
+            <NavItem to="/app/salary" icon={<IndianRupee size={17} />}>Salary benchmark</NavItem>
+            <NavItem to="/app/talent" icon={<MapIcon size={17} />}>Talent map</NavItem>
+            <NavItem to="/app/explore" icon={<Compass size={17} />}>Explore colleges</NavItem>
+          </Group>
+          {user?.role === "ADMIN" && (
+            <Group label="Admin">
+              <NavItem to="/app/admin" icon={<Database size={17} />}>Campus data</NavItem>
+            </Group>
+          )}
         </nav>
-        <div className="relative mt-auto hidden rounded-xl bg-white/6 p-3 ring-1 ring-white/10 backdrop-blur lg:block">
-          <div className="flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-lapis-glow to-lapis text-sm font-bold">
+
+        <div className="mt-auto hidden space-y-3 lg:block">
+          <ThemeSwitch />
+          <div className="flex items-center gap-3 rounded-[12px] border border-line bg-surface p-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-lapis text-sm font-semibold text-white">
               {initials(user?.fullName)}
             </span>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{user?.fullName}</p>
-              <p className="truncate text-[0.78rem] text-white/55">{user?.companyName}</p>
+              <p className="truncate text-[0.78rem] text-muted">{user?.companyName}</p>
             </div>
+            <button className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-line-soft hover:text-ink" title="Sign out"
+              aria-label="Sign out" onClick={() => { signOut(); navigate("/"); }}>
+              <LogOut size={15} />
+            </button>
           </div>
-          <button className="mt-3 flex w-full items-center gap-2 rounded-md px-1 text-sm text-white/65 hover:text-white"
-            onClick={() => { signOut(); navigate("/"); }}>
-            <LogOut size={15} /> Sign out
-          </button>
         </div>
       </aside>
       <CommandPalette />
       <main className="min-w-0">
         <AnimatePresence mode="wait">
-          <motion.div key={location.pathname} initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
-            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}>
-            <Suspense fallback={<p className="p-10 text-muted">Loading</p>}>
+          <motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }} transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}>
+            <Suspense fallback={<div className="page"><div className="shimmer h-10 w-64 rounded-lg" /><div className="shimmer mt-8 h-64 rounded-2xl" /></div>}>
               <Outlet />
             </Suspense>
           </motion.div>

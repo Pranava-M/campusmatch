@@ -104,7 +104,7 @@ export function LoginPage() {
   const { user, signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? "/app/search";
+  const from = (location.state as { from?: string } | null)?.from ?? "/app/home";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -156,7 +156,7 @@ export function RegisterPage() {
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
 
-  if (user) return <Navigate to="/app/search" replace />;
+  if (user) return <Navigate to="/app/home" replace />;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -165,7 +165,7 @@ export function RegisterPage() {
     setError(null);
     try {
       await register(form);
-      navigate("/app/search", { replace: true });
+      navigate("/app/home", { replace: true });
     } catch (err) {
       setError((err as Error).message);
     } finally {

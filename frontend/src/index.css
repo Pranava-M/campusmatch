@@ -38,13 +38,47 @@
   --color-ink-deep: #0d1722;
   --color-lapis-glow: #5b7be6;
 
-  --radius-card: 14px;
+  --radius-card: 16px;
 
   /* Two-layer shadows tinted with ink, so surfaces feel lifted rather than grey */
-  --shadow-card: 0 1px 0 rgb(20 32 46 / 0.04), 0 1px 3px rgb(20 32 46 / 0.06);
+  --shadow-card: 0 1px 2px rgb(20 32 46 / 0.04);
   --shadow-lift: 0 2px 4px rgb(20 32 46 / 0.04), 0 18px 40px -12px rgb(20 32 46 / 0.22);
   --shadow-float: 0 4px 8px rgb(13 23 34 / 0.08), 0 28px 60px -16px rgb(13 23 34 / 0.38);
 }
+
+/* Dark theme: the same tokens, re-pointed. Every utility and component reads these variables. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #0a101c;
+  --color-surface: #111a2a;
+  --color-ink: #e7ecf3;
+  --color-ink-soft: #b4bfcf;
+  --color-muted: #8390a5;
+  --color-line: #223049;
+  --color-line-soft: #18243a;
+  --color-lapis: #5b7be6;
+  --color-lapis-dark: #4a69d6;
+  --color-lapis-wash: #18264a;
+  --color-marigold-wash: #33270c;
+  --color-good: #34bf9e;
+  --color-good-wash: #0f2e29;
+  --color-warn: #f0795d;
+  --color-warn-wash: #361913;
+  --color-part-placement: #5b7be6;
+  --color-part-quality: #7d8aa0;
+  --color-ink-deep: #060b14;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -12px rgb(0 0 0 / 0.6);
+  --shadow-float: 0 4px 8px rgb(0 0 0 / 0.35), 0 28px 60px -16px rgb(0 0 0 / 0.7);
+}
+:root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(185deg) brightness(0.82) contrast(0.9) saturate(0.6); }
+:root[data-theme="dark"] .leaflet-container { background: #0e1624; }
+:root[data-theme="dark"] .leaflet-control-zoom a,
+:root[data-theme="dark"] .leaflet-control-attribution { background: var(--color-surface); color: var(--color-ink-soft); border-color: var(--color-line); }
+:root[data-theme="dark"] .leaflet-tooltip { background: var(--color-surface); color: var(--color-ink); border-color: var(--color-line); }
+:root[data-theme="dark"] .shimmer { background: linear-gradient(90deg, var(--color-line-soft) 0%, var(--color-line) 40%, var(--color-line-soft) 80%); background-size: 200% 100%; }
+/* Theme switch: colours ease over instead of snapping */
+:root.theme-switching, :root.theme-switching * { transition: background-color 320ms ease, border-color 320ms ease, color 320ms ease, fill 320ms ease !important; }
 
 @layer base {
   html {
@@ -60,7 +94,7 @@
   h3 {
     font-family: var(--font-display);
     line-height: 1.1;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
   :focus-visible {
     outline: 2.5px solid var(--color-lapis);
@@ -116,7 +150,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    border-radius: 6px;
+    border-radius: 9px;
     padding: 0.55rem 1rem;
     font-weight: 600;
     transition: background-color 120ms, border-color 120ms, color 120ms;
@@ -144,7 +178,7 @@
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     color: var(--color-ink);
-    box-shadow: 0 1px 2px rgb(20 32 46 / 0.05);
+    box-shadow: var(--shadow-card);
   }
   .btn-quiet:hover:not(:disabled) {
     border-color: var(--color-ink-soft);
@@ -153,7 +187,7 @@
     width: 100%;
     background: var(--color-surface);
     border: 1px solid var(--color-line);
-    border-radius: 6px;
+    border-radius: 9px;
     padding: 0.55rem 0.75rem;
   }
   .field:focus {
@@ -216,7 +250,7 @@
 
 /* Loading placeholder with a soft moving highlight */
 .shimmer {
-  background: linear-gradient(90deg, var(--color-line-soft) 0%, #f7f8fa 40%, var(--color-line-soft) 80%);
+  background: linear-gradient(90deg, var(--color-line-soft) 0%, var(--color-surface) 40%, var(--color-line-soft) 80%);
   background-size: 200% 100%;
   animation: shimmer 1.3s ease-in-out infinite;
 }
@@ -331,3 +365,17 @@
   .card::after, .btn-primary::before { display: none; }
   .drift, .marquee { animation: none; }
 }
+
+/* ---------- Premium-minimal page furniture ---------- */
+.page { max-width: 1240px; margin-inline: auto; padding: 2.5rem 1.25rem 4rem; }
+@media (min-width: 640px) { .page { padding-inline: 2.5rem; } }
+.page-title { font-family: var(--font-display); font-size: clamp(2rem, 3.2vw, 2.65rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
+.section-title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; letter-spacing: -0.015em; }
+.hairline { border-color: var(--color-line-soft); }
+.stat-value { font-family: var(--font-display); font-size: 2.1rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--color-line-soft); gap: 2px; }
+.seg > button { position: relative; padding: 0.35rem 0.8rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; color: var(--color-muted); transition: color 150ms; }
+.seg > button[aria-pressed="true"] { color: var(--color-ink); }
+.range { appearance: none; height: 4px; border-radius: 999px; background: var(--color-line); cursor: pointer; }
+.range::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--color-surface); border: 4px solid var(--color-lapis); box-shadow: var(--shadow-card); }
+.range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--color-surface); border: 4px solid var(--color-lapis); }

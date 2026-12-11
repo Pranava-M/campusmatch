@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
+import { rememberSearch } from "../lib/recent";
+import { themeColors, useTheme } from "../lib/theme";
 import CampusMap from "../components/CampusMap";
 import HiringSentence from "../components/HiringSentence";
 import Contours from "../components/Contours";
@@ -52,6 +54,7 @@ export default function SearchPage() {
   const [picked, setPicked] = useState<number[]>([]);
   const navigate = useNavigate();
   const toast = useToast();
+  const [theme] = useTheme();
 
   useEffect(() => {
     Promise.all([api.cities(), api.roles(), api.shortlist()])
@@ -69,7 +72,7 @@ export default function SearchPage() {
     setBusy(true);
     setError(null);
     api.search(request)
-      .then((r) => !cancelled && setResult(r))
+      .then((r) => { if (cancelled) return; setResult(r); rememberSearch(request, r); })
       .catch((e) => !cancelled && setError(e.message))
       .finally(() => !cancelled && setBusy(false));
     return () => { cancelled = true; };
@@ -245,7 +248,7 @@ export default function SearchPage() {
                       results={result.results} activeId={activeId} onSelect={focusRow} listed={result.listed} />
                   ) : (
                     <Suspense fallback={<div className="h-[320px] bg-line-soft/60" />}>
-                      <CampusScene className="h-[320px]" background="#ffffff" radiusKm={result.radiusKm} labels={2} activeKey={activeId}
+                      <CampusScene className="h-[320px]" background={themeColors(theme).surface} radiusKm={result.radiusKm} labels={2} activeKey={activeId}
                         onSelect={(k) => focusRow(Number(k))}
                         campuses={result.results.map((c) => ({
                           key: c.collegeId, name: c.name, score: c.score, verdict: c.verdict,

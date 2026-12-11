@@ -1,4 +1,4 @@
-import { Building2, Compass, CornerDownLeft, FileText, ListChecks, MapPin, Search, Sparkles } from "lucide-react";
+import { Building2, Compass, CornerDownLeft, FileText, ListChecks, MapPin, Search, Sparkles, Gauge, IndianRupee, Map as MapIcon, Route as RouteIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
@@ -60,10 +60,14 @@ export default function CommandPalette() {
   const items = useMemo(() => {
     const go = (path: string) => () => { setOpen(false); navigate(path); };
     const pages: Item[] = [
+      { id: "p-dash", group: "Go to", label: "Home dashboard", icon: <Gauge size={16} />, run: go("/app/home") },
       { id: "p-search", group: "Go to", label: "Find campuses", icon: <Search size={16} />, run: go("/app/search") },
-      { id: "p-explore", group: "Go to", label: "Explore India", icon: <Compass size={16} />, run: go("/app/explore") },
-      { id: "p-short", group: "Go to", label: "Shortlist", icon: <ListChecks size={16} />, run: go("/app/shortlist") },
-      { id: "p-home", group: "Go to", label: "Home page", icon: <Sparkles size={16} />, run: go("/") },
+      { id: "p-pipe", group: "Go to", label: "Pipeline", icon: <ListChecks size={16} />, run: go("/app/pipeline") },
+      { id: "p-plan", group: "Go to", label: "Drive planner", icon: <RouteIcon size={16} />, run: go("/app/planner") },
+      { id: "p-salary", group: "Go to", label: "Salary benchmark", icon: <IndianRupee size={16} />, run: go("/app/salary") },
+      { id: "p-talent", group: "Go to", label: "Talent map", icon: <MapIcon size={16} />, run: go("/app/talent") },
+      { id: "p-explore", group: "Go to", label: "Explore colleges", icon: <Compass size={16} />, run: go("/app/explore") },
+      { id: "p-home", group: "Go to", label: "Landing page", icon: <Sparkles size={16} />, run: go("/") },
     ];
     const text = q.trim().toLowerCase();
     if (!text) return pages;

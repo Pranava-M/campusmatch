@@ -12,13 +12,17 @@ import { MotionConfig } from "motion/react";
 import AppLayout from "./components/AppLayout";
 import { LoginPage, RegisterPage } from "./pages/AuthPages";
 import LandingPage from "./pages/LandingPage";
-const ShortlistPage = lazy(() => import("./pages/ShortlistPage"));
 const SearchPage = lazy(() => import("./pages/SearchPage"));
 const CollegePage = lazy(() => import("./pages/CollegePage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const ComparePage = lazy(() => import("./pages/ComparePage"));
 const ExplorePage = lazy(() => import("./pages/ExplorePage"));
 const ReportPage = lazy(() => import("./pages/ReportPage"));
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const PipelinePage = lazy(() => import("./pages/PipelinePage"));
+const PlannerPage = lazy(() => import("./pages/PlannerPage"));
+const SalaryPage = lazy(() => import("./pages/SalaryPage"));
+const TalentPage = lazy(() => import("./pages/TalentPage"));
 
 installFx();
 
@@ -34,10 +38,15 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/app" element={<RequireAuth><AppLayout /></RequireAuth>}>
-            <Route index element={<Navigate to="search" replace />} />
+            <Route index element={<Navigate to="home" replace />} />
+            <Route path="home" element={<DashboardPage />} />
+            <Route path="pipeline" element={<PipelinePage />} />
+            <Route path="planner" element={<PlannerPage />} />
+            <Route path="salary" element={<SalaryPage />} />
+            <Route path="talent" element={<TalentPage />} />
             <Route path="search" element={<SearchPage />} />
             <Route path="colleges/:id" element={<CollegePage />} />
-            <Route path="shortlist" element={<ShortlistPage />} />
+            <Route path="shortlist" element={<Navigate to="/app/pipeline" replace />} />
             <Route path="compare" element={<ComparePage />} />
             <Route path="explore" element={<ExplorePage />} />
             <Route path="admin" element={<RequireAuth admin><AdminPage /></RequireAuth>} />

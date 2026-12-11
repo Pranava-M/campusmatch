@@ -13,6 +13,8 @@ import collegeNames from "../lib/collegeNames.json";
 import scenes from "../lib/demoScenes.json";
 import { percentileOf } from "../lib/salary";
 import type { PartKey, ScoreComponent, Verdict } from "../types";
+import ThemeToggle from "../components/ThemeToggle";
+import { themeColors, useTheme } from "../lib/theme";
 
 const CampusScene = lazy(() => import("../components/CampusScene"));
 
@@ -53,7 +55,8 @@ const SLIDE = 6500;
 
 export default function LandingPage() {
   const { user } = useAuth();
-  const start = user ? "/app/search" : "/login";
+  const [theme] = useTheme();
+  const start = user ? "/app/home" : "/login";
   const still = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -86,6 +89,7 @@ export default function LandingPage() {
         <nav className="flex items-center gap-5 text-[0.95rem]" aria-label="Site">
           <a href="#score" className="hidden text-ink-soft hover:text-ink sm:inline">How the score works</a>
           <a href="#data" className="hidden text-ink-soft hover:text-ink sm:inline">The data</a>
+          <ThemeToggle />
           {!user && <Link to="/login" className="text-ink-soft hover:text-ink">Sign in</Link>}
           <Link to={start} className="btn btn-primary">{user ? "Open CampusMatch" : "Try the demo"}</Link>
         </nav>
@@ -152,7 +156,7 @@ export default function LandingPage() {
         <motion.div className="relative" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}>
           <Suspense fallback={<div className="h-[440px] rounded-2xl bg-line-soft/60 sm:h-[560px]" />}>
-            <CampusScene className="h-[440px] [mask-image:radial-gradient(ellipse_at_center,black_66%,transparent_90%)] sm:h-[560px]" radiusKm={40} labels={2}
+            <CampusScene className="h-[440px] [mask-image:radial-gradient(ellipse_at_center,black_66%,transparent_90%)] sm:h-[560px]" radiusKm={40} labels={2} background={themeColors(theme).paper}
               campuses={scene.campuses.map((c, i) => ({ key: i, name: c.name, x: c.x, z: c.z,
                 score: c.score, verdict: c.verdict as Verdict }))} />
           </Suspense>
