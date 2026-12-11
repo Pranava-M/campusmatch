@@ -93,6 +93,21 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void explorerListsEveryCollegeWithYearlyFigures() throws Exception {
+        mvc.perform(get("/api/explore/colleges")).andExpect(status().isUnauthorized());
+        String body = mvc.perform(get("/api/explore/colleges").header("Authorization", hr()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode list = json.readTree(body);
+        assertThat(list.size()).isGreaterThan(10);
+        JsonNode first = list.get(0);
+        assertThat(first.get("years").size()).isGreaterThan(0);
+        JsonNode year = first.get("years").get(0);
+        assertThat(year.get("placementPercent").asDouble()).isBetween(0.0, 100.0);
+        assertThat(year.get("medianLpa").asDouble()).isPositive();
+    }
+
+    @Test
     void shortlistRoundTrip() throws Exception {
         String token = hr();
         String created = mvc.perform(post("/api/shortlist").header("Authorization", token)
