@@ -9,6 +9,7 @@ import ScoreDial from "../components/ScoreDial";
 import OfferCurve from "../components/OfferCurve";
 import { PART_COLOR, VerdictTag } from "../components/ScoreParts";
 import { CountUp, Reveal } from "../lib/anim";
+import collegeNames from "../lib/collegeNames.json";
 import scenes from "../lib/demoScenes.json";
 import { percentileOf } from "../lib/salary";
 import type { PartKey, ScoreComponent, Verdict } from "../types";
@@ -33,7 +34,7 @@ interface SceneData {
     distanceKm: number; median: number; sigma: number; pct: number; parts: number[] }[];
 }
 const SCENES = scenes as SceneData[];
-const COLLEGE_NAMES = [...new Set(SCENES.flatMap((s) => s.campuses.map((c) => c.name)))].sort();
+const COLLEGE_NAMES = collegeNames as string[];
 
 const toParts = (points: number[]): ScoreComponent[] =>
   PARTS.map((p, i) => ({ key: p.key, label: p.label, points: points[i], maxPoints: p.max, explanation: "" }));
@@ -101,7 +102,7 @@ export default function LandingPage() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-good" />
             </span>
-            Built on NIRF 2025 data from 29 colleges
+            Built on NIRF 2025 data from 110 colleges
           </motion.p>
 
           <h1 className="text-[2.3rem] leading-[1.12] font-bold sm:text-[3.15rem]">
@@ -184,7 +185,7 @@ export default function LandingPage() {
       {/* PROOF */}
       <section className="relative border-y border-line bg-surface">
         <div className="mx-auto grid max-w-[1280px] grid-cols-2 gap-6 px-5 py-9 sm:px-8 md:grid-cols-4">
-          {([[29, "engineering colleges"], [4, "cities in South India"], [87, "graduating batches on record"], [13, "job roles mapped to branches"]] as const)
+          {([[110, "engineering colleges in 25 states"], [1139, "cities and towns to search from"], [330, "graduating batches on record"], [34, "job roles mapped to branches"]] as const)
             .map(([n, label], i) => (
               <Reveal key={label} delay={i * 0.06}>
                 <p className="font-display text-[2.6rem] leading-none font-bold num"><CountUp value={n} /></p>

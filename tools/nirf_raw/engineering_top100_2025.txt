@@ -1,0 +1,100 @@
+IR-E-U-0456|Indian Institute of Technology Madras|Chennai|Tamil Nadu|1
+IR-E-I-1074|Indian Institute of Technology Delhi|New Delhi|Delhi|2
+IR-E-U-0306|Indian Institute of Technology Bombay|Mumbai|Maharashtra|3
+IR-E-I-1075|Indian Institute of Technology Kanpur|Kanpur|Uttar Pradesh|4
+IR-E-U-0573|Indian Institute of Technology Kharagpur|Kharagpur|West Bengal|5
+IR-E-U-0560|Indian Institute of Technology Roorkee|Roorkee|Uttarakhand|6
+IR-E-U-0013|Indian Institute of Technology Hyderabad|Hyderabad|Telangana|7
+IR-E-U-0053|Indian Institute of Technology Guwahati|Guwahati|Assam|8
+IR-E-U-0467|National Institute of Technology Tiruchirappalli|Tiruchirappalli|Tamil Nadu|9
+IR-E-U-0701|Indian Institute of Technology (Banaras Hindu University) Varanasi|Varanasi|Uttar Pradesh|10
+IR-E-U-0391|Birla Institute of Technology & Science -Pilani|Pilani|Rajasthan|11
+IR-E-U-0273|Indian Institute of Technology Indore|Indore|Madhya Pradesh|12
+IR-E-U-0357|National Institute of Technology Rourkela|Rourkela|Odisha|13
+IR-E-U-0473|S.R.M. Institute of Science and Technology|Chennai|Tamil Nadu|14
+IR-E-U-0205|Indian Institute of Technology (Indian School of Mines)|Dhanbad|Jharkhand|15
+IR-E-U-0490|Vellore Institute of Technology|Vellore|Tamil Nadu|16
+IR-E-U-0237|National Institute of Technology Karnataka, Surathkal|Surathkal|Karnataka|17
+IR-E-U-0575|Jadavpur University|Kolkata|West Bengal|18
+IR-E-U-0064|Indian Institute of Technology Patna|Patna|Bihar|19
+IR-E-U-0439|Anna University|Chennai|Tamil Nadu|20
+IR-E-U-0263|National Institute of Technology Calicut|Kozhikode|Kerala|21
+IR-E-U-0363|Siksha `O` Anusandhan|Bhubaneswar|Odisha|22
+IR-E-U-0436|Amrita Vishwa Vidyapeetham|Coimbatore|Tamil Nadu|23
+IR-E-U-0108|Jamia Millia Islamia|New Delhi|Delhi|24
+IR-E-U-0139|Indian Institute of Technology Gandhinagar|Gandhinagar|Gujarat|25
+IR-E-U-0184|Indian Institute of Technology Mandi|Mandi|Himachal Pradesh|26
+IR-E-U-0395|Indian Institute of Technology Jodhpur|Jodhpur|Rajasthan|27
+IR-E-U-0025|National Institute of Technology Warangal|Warangal|Telangana|28
+IR-E-I-1480|Thapar Institute of Engineering and Technology (Deemed-to-be-university)|Patiala|Punjab|29
+IR-E-U-0098|Delhi Technological University|New Delhi|Delhi|30
+IR-E-U-0747|Chandigarh University|Mohali|Punjab|31
+IR-E-U-0378|Indian Institute of Technology Ropar|Rupnagar|Punjab|32
+IR-E-U-0458|Kalasalingam Academy of Research and Education|Krishnan Koil|Tamil Nadu|33
+IR-E-U-0496|Aligarh Muslim University|Aligarh|Uttar Pradesh|34
+IR-E-U-0020|Koneru Lakshmaiah Education Foundation University (K L College of Engineering)|Vaddeswaram|Andhra Pradesh|35
+IR-E-U-0356|Kalinga Institute of Industrial Technology|Bhubaneswar|Odisha|36
+IR-E-U-0497|Amity University|Gautam Budh Nagar|Uttar Pradesh|37
+IR-E-U-0014|International Institute of Information Technology Hyderabad|Hyderabad|Telangana|38
+IR-E-U-0355|Indian Institute of Technology Bhubaneswar|Bhubaneswar|Odisha|39
+IR-E-U-0476|Shanmugha Arts Science Technology & Research Academy|Thanjavur|Tamil Nadu|40
+IR-E-U-0308|Institute of Chemical Technology|Mumbai|Maharashtra|41
+IR-E-U-0410|Malaviya National Institute of Technology|Jaipur|Rajasthan|42
+IR-E-U-0564|UPES|Dehradun|Uttarakhand|43
+IR-E-U-0334|Visvesvaraya National Institute of Technology, Nagpur|Nagpur|Maharashtra|44
+IR-E-I-1441|Saveetha Institute of Medical and Technical Sciences|Chennai|Tamil Nadu|45
+IR-E-U-0329|Symbiosis International|Pune|Maharashtra|46
+IR-E-C-16604|Sri Sivasubramaniya Nadar College of Engineering|Kalavakkam|Tamil Nadu|47
+IR-E-U-0379|Lovely Professional University|Phagwara|Punjab|48
+IR-E-U-0577|National Institute of Technology Durgapur|Durgapur|West Bengal|49
+IR-E-U-0055|National Institute of Technology Silchar|Silchar|Assam|50
+IR-E-U-0202|Birla Institute of Technology|Ranchi|Jharkhand|51
+IR-E-U-0555|Graphic Era University|Dehradun|Uttarakhand|52
+IR-E-U-0072|National Institute of Technology Patna|Patna|Bihar|53
+IR-E-U-0584|Indian Institute of Engineering Science and Technology, Shibpur|Howrah|West Bengal|54
+IR-E-U-0374|Dr. B R Ambedkar National Institute of Technology, Jalandhar|Jalandhar|Punjab|55
+IR-E-U-0906|Indian Institute of Technology Jammu|Jammu|Jammu and Kashmir|56
+IR-E-U-0844|Indian Institute of Technology, Tirupati|Tirupati|Andhra Pradesh|57
+IR-E-U-0749|Manipal University Jaipur|Jaipur|Rajasthan|58
+IR-E-C-7252|Manipal Institute of Technology|Manipal|Karnataka|59
+IR-E-U-0739|Madan Mohan Malaviya University of Technology|Gorakhpur|Uttar Pradesh|60
+IR-E-U-0255|Indian Institute of Space Science and Technology|Thiruvananthapuram|Kerala|61
+IR-E-U-0530|Motilal Nehru National Institute of Technology|Prayagraj|Uttar Pradesh|62
+IR-E-U-0105|Indraprastha Institute of Information Technology|New Delhi|Delhi|63
+IR-E-U-0878|Indian Institute of Technology Palakkad|Palakkad|Kerala|64
+IR-E-U-0622|National Institute of Technology Delhi|Delhi|Delhi|65
+IR-E-U-0149|Sardar Vallabhbhai National Institute of Technology|Surat|Gujarat|66
+IR-E-U-0474|Sathyabama Institute of Science and Technology|Chennai|Tamil Nadu|67
+IR-E-C-37013|PSG College of Technology|Coimbatore|Tamil Nadu|67
+IR-E-U-0221|International Institute of Information Technology Bangalore|Bengaluru|Karnataka|69
+IR-E-C-6379|Netaji Subhas University of Technology (NSUT)|Delhi|Delhi|70
+IR-E-U-0389|Banasthali Vidyapith|Banasthali|Rajasthan|71
+IR-E-U-0946|Indian Institute of Technology Bhilai|Durg|Chhattisgarh|72
+IR-E-U-0197|National Institute of Technology Srinagar|Srinagar|Jammu and Kashmir|73
+IR-E-U-0042|University of Hyderabad|Hyderabad|Telangana|74
+IR-E-C-1331|M. S. Ramaiah Institute of Technology|Bengaluru|Karnataka|75
+IR-E-U-0217|Christ University|Bengaluru|Karnataka|76
+IR-E-U-0899|Indian Institute of Technology Dharwad|Dharwad|Karnataka|77
+IR-E-U-0535|Rajiv Gandhi Institute of Petroleum Technology|Amethi|Uttar Pradesh|78
+IR-E-U-0384|Sant Longowal Institute of Engineering & Technology|Longowal|Punjab|79
+IR-E-U-0043|Vignan's Foundation for Science, Technology and Research|Guntur|Andhra Pradesh|80
+IR-E-U-0284|Maulana Azad National Institute of Technology|Bhopal|Madhya Pradesh|81
+IR-E-U-0207|National Institute of Technology, Jamshedpur|Jamshedpur|Jharkhand|82
+IR-E-U-0619|National Institute of Technology Meghalaya|Shillong|Meghalaya|83
+IR-E-U-0223|Jain University|Bengaluru|Karnataka|84
+IR-E-U-0172|National Institute of Technology Kurukshetra|Kurukshetra|Haryana|85
+IR-E-U-0092|National Institute of Technology, Raipur|Raipur|Chhattisgarh|86
+IR-E-U-0489|Vel Tech Rangarajan Dr. Sagunthala R & D Institute of Science and Technology|Chennai|Tamil Nadu|87
+IR-E-C-24004|AU College of Engineering (A)|Visakhapatnam|Andhra Pradesh|88
+IR-E-U-0373|Chitkara University|Rajpura|Punjab|89
+IR-E-U-1257|COEP Technological University|Pune|Maharashtra|90
+IR-E-C-19754|SR University|Warangal|Telangana|91
+IR-E-U-0297|Defence Institute of Advanced Technology|Pune|Maharashtra|92
+IR-E-U-0078|Panjab University|Chandigarh|Chandigarh|93
+IR-E-U-0017|Jawaharlal Nehru Technological University|Hyderabad|Telangana|94
+IR-E-C-30045|C.V. Raman Global University, Odisha|Bhubaneswar|Odisha|95
+IR-E-U-0267|Atal Bihari Vajpayee Indian Institute of Information Technology and Management|Gwalior|Madhya Pradesh|96
+IR-E-U-0189|National Institute of Technology Hamirpur|Hamirpur|Himachal Pradesh|97
+IR-E-U-0147|Pandit Deendayal Energy University|Gandhinagar|Gujarat|98
+IR-E-U-0621|National Institute of Technology Puducherry|Karaikal|Puducherry|99
+IR-E-C-36995|Sri Krishna College of Engineering and Technology|Coimbatore|Tamil Nadu|100

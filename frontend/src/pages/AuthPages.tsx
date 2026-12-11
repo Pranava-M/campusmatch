@@ -70,7 +70,7 @@ function Shell({ title, intro, children }: { title: string; intro: string; child
             Know which campuses to visit before you book a single drive.
           </h2>
           <ul className="mt-6 space-y-2.5 text-white/75">
-            <li className="flex items-center gap-2.5"><MapPinned size={17} className="text-marigold" /> 29 colleges across 4 cities, from NIRF 2025 filings</li>
+            <li className="flex items-center gap-2.5"><MapPinned size={17} className="text-marigold" /> 110 colleges in 25 states, from NIRF 2025 filings</li>
             <li className="flex items-center gap-2.5"><Gauge size={17} className="text-marigold" /> One score out of 100, with a reason for every point</li>
             <li className="flex items-center gap-2.5"><Route size={17} className="text-marigold" /> A visit plan that fills your openings</li>
           </ul>

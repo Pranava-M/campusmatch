@@ -9,6 +9,10 @@ import com.campusmatch.domain.CollegeRepository;
 import com.campusmatch.domain.JobRole;
 import com.campusmatch.domain.JobRoleRepository;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,15 +62,18 @@ public class DataSeeder implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (roles.count() == 0) {
-            DemoDataset.roles().forEach(r -> roles.save(
-                    new JobRole(r.code(), r.name(), r.category(), r.skills(), r.branchWeights(), r.allUgShare())));
-        }
-        DemoDataset.cities(dataset).forEach(c -> {
-            if (cities.findByNameIgnoreCase(c.name()).isEmpty()) {
-                cities.save(new City(c.name(), c.state(), c.latitude(), c.longitude()));
-            }
-        });
+        // New roles and places in the CSV files are added to an existing database too
+        Set<String> knownRoles = new HashSet<>();
+        roles.findAll().forEach(r -> knownRoles.add(r.getCode()));
+        DemoDataset.roles().stream().filter(r -> !knownRoles.contains(r.code())).forEach(r -> roles.save(
+                new JobRole(r.code(), r.name(), r.category(), r.skills(), r.branchWeights(), r.allUgShare())));
+        Set<String> knownCities = new HashSet<>();
+        cities.findAll().forEach(c -> knownCities.add(c.getName().toLowerCase(Locale.ROOT)));
+        List<City> newCities = DemoDataset.cities(dataset).stream()
+                .filter(c -> knownCities.add(c.name().toLowerCase(Locale.ROOT)))
+                .map(c -> new City(c.name(), c.state(), c.latitude(), c.longitude()))
+                .toList();
+        cities.saveAll(newCities);
         // Upserts by college code, so new or corrected rows in the CSV files reach an existing
         // database on the next start. Colleges added through the admin import are left alone.
         DemoDataset.colleges(dataset).forEach(importer::upsertCollege);

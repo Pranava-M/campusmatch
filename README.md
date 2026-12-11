@@ -15,8 +15,9 @@ are measured only for the branches that fit the role.
 
 ## Real data
 
-CampusMatch ships with **29 real engineering colleges** in Coimbatore, Chennai, Bengaluru and Hyderabad, built from
-each college's own **NIRF 2025** filing: graduates, students placed and median salary for three batches. Every figure
+CampusMatch ships with **110 real engineering colleges in 25 states and union territories**: the whole NIRF 2025
+Engineering top 100 plus colleges ranked up to 200 in Coimbatore, Chennai, Bengaluru and Hyderabad. HR can search
+from any of **1,139 Indian cities and towns**. Placement figures come from each college's own **NIRF 2025** filing: graduates, students placed and median salary for three batches. Every figure
 links back to the government PDF it came from. NIRF publishes college-wide figures, not branch-wise ones, so the app
 estimates the matching share for each role and says so on screen. See [docs/DATASET.md](docs/DATASET.md) for sources
 and caveats. A fictional branch-wise dataset is included for demos (`campusmatch.dataset: demo`).
@@ -25,7 +26,8 @@ and caveats. A fictional branch-wise dataset is included for demos (`campusmatch
 
 - **Sign in and accounts** for HR users, with JWT authentication and an admin role (Spring Security)
 - **Sentence-style search** by role, openings, city, radius and offered package
-- **Role to branch matching**: 13 roles, each with weights across 9 branches (CSE, IT, AI&DS, AI&ML, CSBS, ECE, EEE, MECH, CIVIL)
+- **Role to branch matching**: 34 roles across software, data, business, electronics and core engineering, each with
+  weights across 12 branches (CSE, IT, AI&DS, AI&ML, CSBS, ECE, EEE, MECH, CIVIL, CHEM, BIOTECH, AERO)
 - **Explainable 5-part score** with one sentence per part, so HR can defend the shortlist
 - **"Where your offer lands" curve**: what share of students in the matching branches were paid less than your offer,
   with a slider that re-scores the campus as you change the offer

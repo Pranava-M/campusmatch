@@ -10,7 +10,7 @@ placed graduates, students going to higher studies, for three graduating batches
 What NIRF does NOT give: branch-wise numbers, average salary. So every row here is
 college-wide ("ALL_UG"). See docs/DATASET.md for caveats.
 
-Run:  python3 tools/build_nirf_dataset.py
+Run:  pip install geonamescache && python3 tools/build_nirf_dataset.py
 """
 import csv
 from pathlib import Path
@@ -97,12 +97,159 @@ PLACEMENTS = {
 }
 
 
+RAW = Path(__file__).resolve().parent / "nirf_raw"
+
+# Corrections where the gazetteer has a same-named place elsewhere, and places it lacks.
+CITY_FIX = {
+    "Aligarh": (27.8974, 78.0880), "Gorakhpur": (26.7606, 83.3732), "Kharagpur": (22.3460, 87.2320),
+    "Raipur": (21.2514, 81.6296), "Dharwad": (15.4589, 75.0078), "Gautam Budh Nagar": (28.5355, 77.3910),
+    "Kalavakkam": (12.7520, 80.2030), "Krishnan Koil": (9.5745, 77.6760), "Kurukshetra": (29.9695, 76.8783),
+    "Surathkal": (13.0108, 74.7943), "Vaddeswaram": (16.4410, 80.6220),
+}
+# GeoNames first-level codes for India
+STATES = {
+    "01": "Andaman and Nicobar Islands", "02": "Andhra Pradesh", "03": "Assam", "05": "Chandigarh",
+    "06": "Dadra and Nagar Haveli", "07": "Delhi", "09": "Gujarat", "10": "Haryana", "11": "Himachal Pradesh",
+    "12": "Jammu and Kashmir", "13": "Kerala", "14": "Lakshadweep", "16": "Maharashtra", "17": "Manipur",
+    "18": "Meghalaya", "19": "Karnataka", "20": "Nagaland", "21": "Odisha", "22": "Puducherry", "23": "Punjab",
+    "24": "Rajasthan", "25": "Tamil Nadu", "26": "Tripura", "28": "West Bengal", "29": "Sikkim",
+    "30": "Arunachal Pradesh", "31": "Mizoram", "32": "Daman and Diu", "33": "Goa", "34": "Bihar",
+    "35": "Madhya Pradesh", "36": "Uttar Pradesh", "37": "Chhattisgarh", "38": "Jharkhand", "39": "Uttarakhand",
+    "40": "Telangana", "41": "Ladakh",
+}
+NATIONAL = ("Indian Institute of Technology", "National Institute of Technology", "Indian Institute of Information",
+            "Indian Institute of Engineering", "Indian Institute of Space", "Indraprastha Institute",
+            "Atal Bihari Vajpayee", "Malaviya National", "Motilal Nehru", "Sardar Vallabhbhai", "Visvesvaraya National",
+            "Maulana Azad National", "Dr. B R Ambedkar", "Rajiv Gandhi Institute of Petroleum", "Sant Longowal")
+
+
+def unicode_name(text):
+    import unicodedata
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+
+
+def gazetteer():
+    """Indian cities and towns of 50,000+ people, from the offline GeoNames copy in the geonamescache package."""
+    import geonamescache
+    best = {}
+    for c in all_places().values():
+        if c["countrycode"] != "IN" or c["population"] < 50000:
+            continue
+        state = STATES.get(c["admin1code"])
+        if not state:
+            continue
+        key = (c["name"], state)
+        if key not in best or c["population"] > best[key]["pop"]:
+            best[key] = {"name": unicode_name(c["name"]), "state": state, "lat": c["latitude"], "lng": c["longitude"],
+                         "pop": c["population"]}
+    return sorted(best.values(), key=lambda c: -c["pop"])
+
+
+_ALL = None
+
+
+def all_places():
+    """Every Indian place of 1,000+ people in GeoNames (cached)."""
+    global _ALL
+    if _ALL is None:
+        import geonamescache
+        _ALL = geonamescache.GeonamesCache(min_city_population=1000).get_cities()
+    return _ALL
+
+
+def plain(text):
+    import unicodedata
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+
+
+def city_point(name, state, places):
+    if name in CITY_FIX:
+        return CITY_FIX[name]
+    for p in places:
+        if plain(p["name"]) == plain(name) and p["state"] == state:
+            return (p["lat"], p["lng"])
+    import geonamescache  # smaller towns: any size, same state
+    for c in all_places().values():
+        names = [c["name"], *c.get("alternatenames", [])]
+        if c["countrycode"] == "IN" and STATES.get(c["admin1code"]) == state and any(plain(n) == plain(name) for n in names):
+            return (c["latitude"], c["longitude"])
+    # Not filed under the expected state in GeoNames: take the largest place of that name
+    hits = [c for c in all_places().values()
+            if c["countrycode"] == "IN" and any(plain(n) == plain(name) for n in [c["name"], *c.get("alternatenames", [])])]
+    if hits:
+        top = max(hits, key=lambda c: c["population"])
+        return (top["latitude"], top["longitude"])
+    raise SystemExit(f"No coordinates for {name}, {state}: add it to CITY_FIX")
+
+
+def kind_of(name):
+    if name.startswith(NATIONAL):
+        return "Institute of National Importance"
+    if any(w in name for w in ("University", "Vidyapeetham", "Vidyapith", "Academy", "Foundation", "UPES",
+                               "Symbiosis", "Institute of Science", "Deemed", "Jamia", "Siksha", "Kalinga",
+                               "Shanmugha", "Saveetha", "Sathyabama", "Vellore", "Birla Institute", "Thapar",
+                               "Institute of Chemical", "Banasthali")):
+        return "University"
+    return "College"
+
+
+def extra_colleges(places):
+    """NIRF 2025 Engineering top 100, read from tools/nirf_raw (one PDF per college)."""
+    known = {c[1] for c in COLLEGES}
+    placements = {}
+    for line in (RAW / "placements_top100_2025.txt").read_text().splitlines():
+        nirf, year, grads, placed, median, higher = line.split("|")
+        placements.setdefault(nirf, []).append((year, int(grads), int(placed), int(median), int(higher)))
+    out, used = [], {}
+    for line in (RAW / "engineering_top100_2025.txt").read_text().splitlines():
+        nirf, name, city, state, rank = line.split("|")
+        if nirf in known or nirf not in placements:
+            continue
+        lat, lng = city_point(city, state, places)
+        # Several colleges in one city: spread their pins a little so each can be clicked
+        n = used.get(city, 0)
+        used[city] = n + 1
+        if n:
+            import math
+            ang = n * 2.399963  # golden angle
+            lat += 0.014 * math.sqrt(n) * math.cos(ang)
+            lng += 0.014 * math.sqrt(n) * math.sin(ang)
+        code = "N-" + nirf.replace("IR-E-", "")
+        out.append((code, nirf, name, city, state, round(lat, 4), round(lng, 4), int(rank), rank, kind_of(name),
+                    "Map position is approximate: the city's location, not the exact campus."))
+        PLACEMENTS[nirf] = placements[nirf]
+    return out
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    places = gazetteer()
+    COLLEGES.extend(extra_colleges(places))
+
+    # Search centres: the four original cities, every college town, and every city or town of 50,000+ people.
+    cities, seen, places_seen = [], set(), set()
+    def add(name, state, lat, lng):
+        if (plain(name), state) in places_seen:
+            return
+        places_seen.add((plain(name), state))
+        label = name if name not in seen else f"{name} ({state})"
+        if label in seen:
+            return
+        seen.add(label)
+        cities.append((label, state, round(lat, 4), round(lng, 4)))
+    for c in CITIES:
+        add(*c)
+    for _code, _nirf, _name, city, state, *_ in COLLEGES:
+        if city not in seen:
+            lat, lng = city_point(city, state, places)
+            add(city, state, lat, lng)
+    for p in places:
+        add(p["name"], p["state"], p["lat"], p["lng"])
+
     with open(OUT / "cities.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["name", "state", "latitude", "longitude"])
-        w.writerows(CITIES)
+        w.writerows(cities)
     with open(OUT / "colleges.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["code", "name", "city", "state", "latitude", "longitude", "naacGrade", "nirfRank",
@@ -120,7 +267,11 @@ def main():
                 w.writerow([code, "ALL_UG", passing_year, grads, placed, round(median_rs / 100000, 2), "", "",
                             higher, SOURCE_OVERRIDES.get(nirf, PDF.format(nirf))])
                 rows += 1
-    print(f"{len(CITIES)} cities, {len(COLLEGES)} colleges, {rows} rows -> {OUT}")
+    # College names for the landing page's marquee
+    import json
+    names = sorted({c[2] for c in COLLEGES})
+    (Path(__file__).resolve().parent.parent / "frontend/src/lib/collegeNames.json").write_text(json.dumps(names, indent=0) + "\n")
+    print(f"{len(cities)} cities, {len(COLLEGES)} colleges, {rows} rows -> {OUT}")
 
 
 if __name__ == "__main__":

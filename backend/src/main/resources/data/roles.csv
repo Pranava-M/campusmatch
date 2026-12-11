@@ -12,3 +12,24 @@ VLSI,VLSI Design Engineer,Electronics,ECE:1|EEE:0.7,Verilog|Digital design,0.15
 ELECTRICAL,Electrical Design Engineer,Core engineering,EEE:1|ECE:0.5,Power systems|AutoCAD,0.12
 MECH_DESIGN,Mechanical Design Engineer,Core engineering,MECH:1,SolidWorks|GD&T|CAD,0.12
 SITE_ENGINEER,Civil Site Engineer,Core engineering,CIVIL:1|MECH:0.3,AutoCAD|Estimation,0.08
+MOBILE_DEV,Mobile App Developer,Software,CSE:1|IT:1|CSBS:0.8|AIDS:0.7|AIML:0.7|ECE:0.4,Kotlin|Swift|Flutter|REST APIs,0.45
+PYTHON_DEV,Python Developer,Software,CSE:1|IT:1|AIDS:0.9|AIML:0.9|CSBS:0.8|ECE:0.5,Python|Django|SQL|Linux,0.5
+SRE,Site Reliability Engineer,Software,CSE:1|IT:1|CSBS:0.6|ECE:0.5|EEE:0.3,Linux|Kubernetes|Monitoring|Scripting,0.45
+CYBERSECURITY,Cybersecurity Analyst,Software,CSE:1|IT:1|CSBS:0.7|AIDS:0.6|ECE:0.6,Networks|SIEM|Linux|Threat analysis,0.45
+GAME_DEV,Game Developer,Software,CSE:1|IT:0.9|AIML:0.6|AIDS:0.5|ECE:0.3,C++|Unity|3D math|Graphics,0.35
+SAP_CONSULTANT,SAP and ERP Consultant,Software,CSE:0.9|IT:0.9|CSBS:1|MECH:0.4|EEE:0.3|CHEM:0.3|CIVIL:0.2,SAP|SQL|Business processes|Excel,0.6
+TECH_SUPPORT,Technical Support Engineer,Software,CSE:0.9|IT:1|ECE:0.8|EEE:0.6|CSBS:0.7|MECH:0.3,Troubleshooting|Networks|Communication|Ticketing,0.75
+DATA_ENGINEER,Data Engineer,Data,CSE:1|IT:1|AIDS:1|AIML:0.8|CSBS:0.8|ECE:0.4,SQL|Spark|Python|Cloud data,0.45
+DATA_SCIENTIST,Data Scientist,Data,AIDS:1|AIML:1|CSE:0.9|IT:0.8|CSBS:0.7|ECE:0.4,Python|Statistics|Machine learning|SQL,0.35
+AI_ENGINEER,AI and LLM Engineer,Data,AIML:1|AIDS:1|CSE:0.9|IT:0.7|ECE:0.4,Python|PyTorch|LLMs|MLOps,0.3
+PRODUCT_ANALYST,Product Analyst,Business,CSE:0.9|IT:0.9|CSBS:1|AIDS:0.8|ECE:0.5|MECH:0.4|EEE:0.4,SQL|Product sense|Analytics|Excel,0.65
+GET_MANUFACTURING,Graduate Engineer Trainee (Manufacturing),Core engineering,MECH:1|EEE:0.6|CHEM:0.5|ECE:0.3|CIVIL:0.3,Manufacturing|Quality|Lean|AutoCAD,0.25
+AUTOMOTIVE,Automotive Engineer,Core engineering,MECH:1|AERO:0.7|EEE:0.6|ECE:0.4,CAD|Vehicle dynamics|Powertrain|EV basics,0.15
+EV_POWER,EV and Power Electronics Engineer,Electronics,EEE:1|ECE:0.8|MECH:0.4,Power electronics|Battery systems|MATLAB|Embedded C,0.15
+TELECOM_RF,Telecom and RF Engineer,Electronics,ECE:1|EEE:0.5|IT:0.3,RF|5G|Signal processing|Networks,0.15
+IOT_ENGINEER,IoT Engineer,Electronics,ECE:1|EEE:0.8|CSE:0.6|IT:0.5|MECH:0.3,Embedded C|Sensors|MQTT|Cloud,0.25
+ROBOTICS,Robotics Engineer,Core engineering,MECH:1|ECE:0.8|EEE:0.8|AIML:0.6|CSE:0.5|AERO:0.5,ROS|Control systems|C++|CAD,0.2
+AEROSPACE,Aerospace Engineer,Core engineering,AERO:1|MECH:0.8|EEE:0.3,CFD|Structures|CAD|MATLAB,0.08
+STRUCTURAL,Structural Engineer,Core engineering,CIVIL:1,STAAD Pro|ETABS|Design codes|AutoCAD,0.08
+CHEMICAL_PROCESS,Chemical Process Engineer,Core engineering,CHEM:1|BIOTECH:0.4|MECH:0.3,Process design|Aspen|Safety|Thermodynamics,0.06
+BIOTECH_RD,Biotech R&D Associate,Core engineering,BIOTECH:1|CHEM:0.5,Lab techniques|Bioprocess|Documentation|Statistics,0.04

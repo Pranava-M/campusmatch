@@ -11,6 +11,9 @@ public enum Branch {
     EEE("EEE", "Electrical and Electronics Engineering"),
     MECH("MECH", "Mechanical Engineering"),
     CIVIL("CIVIL", "Civil Engineering"),
+    CHEM("CHEM", "Chemical Engineering"),
+    BIOTECH("BIOTECH", "Biotechnology"),
+    AERO("AERO", "Aeronautical and Aerospace Engineering"),
     /** College-wide figures for all B.E./B.Tech branches, used when branch-wise data is not published. */
     ALL_UG("All UG", "All B.E./B.Tech branches");
 
