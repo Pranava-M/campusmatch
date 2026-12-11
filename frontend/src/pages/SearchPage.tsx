@@ -277,14 +277,18 @@ export default function SearchPage() {
 function OfferWhatIf({ result, onChange }: { result: SearchResponse; onChange: (offer: number) => void }) {
   const [value, setValue] = useState(result.offerLpa);
   const timer = useRef<number | undefined>(undefined);
-  useEffect(() => setValue(result.offerLpa), [result.offerLpa]);
+  const pending = useRef(false);
+  // Follow the URL only when the person is not in the middle of dragging
+  useEffect(() => { if (!pending.current) setValue(result.offerLpa); }, [result.offerLpa]);
   const medians = result.results.filter((c) => c.verdict !== "NO_PIPELINE").map((c) => c.medianLpa);
-  const max = Math.max(20, Math.ceil(Math.max(...medians, result.offerLpa) * 1.6));
+  // A fixed range for this city and role, so the thumb never jumps while it is being dragged
+  const [max] = useState(() => Math.max(20, Math.ceil(Math.max(...medians, 4) * 2.5)));
   const ready = result.results.filter((c) => c.offerPercentile >= 0.5 && c.verdict !== "NO_PIPELINE").length;
   function set(v: number) {
     setValue(v);
+    pending.current = true;
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => onChange(v), 280);
+    timer.current = window.setTimeout(() => { pending.current = false; onChange(v); }, 320);
   }
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
