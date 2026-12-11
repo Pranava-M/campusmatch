@@ -141,7 +141,7 @@ export default function PipelinePage() {
 
           {view === "board" ? (
             <LayoutGroup>
-              <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+              <div className="-mx-1 mt-5 flex gap-4 overflow-x-auto px-1 pb-3">
                 {STAGES.map((stage) => {
                   const inStage = shown.filter((i) => i.status === stage.status);
                   return (
@@ -149,7 +149,7 @@ export default function PipelinePage() {
                       onDragOver={(e) => { e.preventDefault(); setOver(stage.status); }}
                       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(null); }}
                       onDrop={(e) => { e.preventDefault(); setOver(null); const id = Number(e.dataTransfer.getData("text/plain")); if (id) update(id, { status: stage.status }); }}
-                      className={`min-h-[260px] rounded-2xl p-2.5 transition-colors duration-200 ${over === stage.status ? "bg-lapis-wash outline-2 outline-dashed outline-lapis/50" : "bg-line-soft/55"}`}>
+                      className={`min-h-[260px] w-[264px] shrink-0 rounded-2xl p-2.5 transition-colors duration-200 2xl:w-auto 2xl:flex-1 ${over === stage.status ? "bg-lapis-wash outline-2 outline-dashed outline-lapis/50" : "bg-line-soft/55"}`}>
                       <div className="flex items-center justify-between px-1.5 pt-1">
                         <h2 id={`stage-${stage.status}`} className="flex items-center gap-2 text-[0.95rem] font-semibold">
                           <span className="h-2 w-2 rounded-full" style={{ background: stage.color }} />{stage.label}
@@ -234,7 +234,7 @@ function PipelineCard({ item, onUpdate, onRemove }: { item: ShortlistItem; onUpd
         <GripVertical size={15} className="mt-0.5 shrink-0 text-line opacity-0 transition-opacity group-hover:opacity-100 group-hover:text-muted" aria-hidden="true" />
       </div>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        <span className="chip">{item.openings} × {item.roleName}</span>
+        <span className="chip max-w-full"><span className="truncate">{item.openings} × {item.roleName}</span></span>
         <span className="chip bg-marigold-wash text-ink">{lpa(item.offerLpa)}</span>
         {item.driveDate && <span className="chip"><CalendarDays size={12} />{shortDate(item.driveDate)}</span>}
         {item.notes && !open && <span className="chip" title={item.notes}><StickyNote size={12} />Note</span>}

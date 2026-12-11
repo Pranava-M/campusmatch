@@ -1,6 +1,7 @@
 package com.campusmatch.shortlist;
 
 import com.campusmatch.data.Csv;
+import com.campusmatch.domain.AppUser;
 import com.campusmatch.domain.AppUserRepository;
 import com.campusmatch.domain.College;
 import com.campusmatch.domain.CollegeRepository;
@@ -84,6 +85,9 @@ public class ShortlistController {
     @ResponseStatus(HttpStatus.CREATED)
     public ShortlistView add(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody AddRequest request) {
         long userId = TokenService.userId(jwt);
+        if (!users.findById(userId).map(AppUser::isEmailVerified).orElse(false)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Verify your email to build a pipeline");
+        }
         College college = colleges.findById(request.collegeId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "College not found"));
         JobRole role = search.findRole(request.roleCode());

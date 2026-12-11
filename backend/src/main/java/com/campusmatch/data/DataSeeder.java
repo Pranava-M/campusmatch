@@ -88,5 +88,18 @@ public class DataSeeder implements ApplicationRunner {
             log.info("Demo accounts: {} / {} and {} / {}", DEMO_HR_EMAIL, DEMO_HR_PASSWORD,
                     DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD);
         }
+        // The demo accounts skip email and company checks, so the demo opens straight into the app.
+        for (String email : List.of(DEMO_HR_EMAIL, DEMO_ADMIN_EMAIL)) {
+            users.findByEmailIgnoreCase(email).ifPresent(u -> {
+                boolean changed = false;
+                if (!u.isEmailVerified()) { u.confirmEmail(); changed = true; }
+                if (u.getCompanyStatus() != AppUser.CompanyStatus.VERIFIED) {
+                    if (u.getJobTitle() == null) u.setJobTitle(u.getRole() == AppUser.Role.ADMIN ? "Data admin" : "Campus hiring lead");
+                    u.settleCompanyCheck(true, AppUser.CompanyMethod.ADMIN, "Demo account.");
+                    changed = true;
+                }
+                if (changed) users.save(u);
+            });
+        }
     }
 }

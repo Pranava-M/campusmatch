@@ -103,7 +103,7 @@ export default function DashboardPage() {
         </motion.div>
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {/* Pipeline */}
         <motion.section {...fade(4)} className="rounded-2xl border border-line bg-surface p-6">
           <div className="flex items-center justify-between">
@@ -172,7 +172,7 @@ export default function DashboardPage() {
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {/* Market pulse */}
-        <motion.section {...fade(6)} className="rounded-2xl border border-line bg-surface p-6">
+        <motion.section {...fade(6)} className="flex flex-col rounded-2xl border border-line bg-surface p-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="section-title">Campus market</h2>
@@ -185,7 +185,7 @@ export default function DashboardPage() {
               </div>
             )}
           </div>
-          <div className="mt-5 h-[220px]">
+          <div className="mt-5 min-h-[240px] flex-1">
             {years.length > 0 ? (
               <ResponsiveContainer>
                 <ComposedChart data={years} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
@@ -197,7 +197,7 @@ export default function DashboardPage() {
                   </defs>
                   <CartesianGrid stroke={col.grid} vertical={false} />
                   <XAxis dataKey="year" tick={{ fill: col.muted, fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis yAxisId="m" tick={{ fill: col.muted, fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v} L`} domain={["dataMin - 1", "dataMax + 1"]} />
+                  <YAxis yAxisId="m" tick={{ fill: col.muted, fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${Number(v).toFixed(0)} L`} domain={[(m: number) => Math.floor(m - 1), (m: number) => Math.ceil(m + 1)]} allowDecimals={false} />
                   <YAxis yAxisId="p" orientation="right" tick={{ fill: col.muted, fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} domain={[0, 100]} />
                   <Tooltip contentStyle={{ background: col.surface, border: `1px solid ${col.line}`, borderRadius: 10, color: col.ink }}
                     formatter={(v, name) => name === "median" ? [`${v} LPA`, "Typical package"] : [`${v}%`, "Placed"]} />

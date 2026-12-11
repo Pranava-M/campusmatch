@@ -127,4 +127,68 @@ class ApiIntegrationTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(csv).contains("Spoke to the placement officer");
     }
+
+    private String register(String email, String company) throws Exception {
+        String body = mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fullName\":\"Asha Menon\",\"email\":\"" + email + "\",\"password\":\"Secret@123\",\"companyName\":\"" + company + "\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.emailVerified").value(false))
+                .andReturn().getResponse().getContentAsString();
+        return "Bearer " + json.readTree(body).get("token").asText();
+    }
+
+    private void verifyEmail(String token) throws Exception {
+        String sent = mvc.perform(post("/api/account/email/send").header("Authorization", token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String code = json.readTree(sent).get("devCode").asText();
+        assertThat(code).matches("\\d{6}");
+        mvc.perform(post("/api/account/email/verify").header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"" + (code.equals("000000") ? "111111" : "000000") + "\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/account/email/verify").header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.emailVerified").value(true));
+    }
+
+    @Test
+    void newAccountsVerifyTheirEmailBeforeBuildingAPipeline() throws Exception {
+        String token = register("asha@gmail.com", "Acme Software");
+        mvc.perform(post("/api/shortlist").header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"collegeId\":1,\"roleCode\":\"FRONTEND\",\"openings\":10,\"offerLpa\":6.5}"))
+                .andExpect(status().isForbidden());
+        verifyEmail(token);
+        mvc.perform(get("/api/auth/me").header("Authorization", token))
+                .andExpect(jsonPath("$.emailVerified").value(true))
+                .andExpect(jsonPath("$.companyStatus").value("NONE"));
+    }
+
+    @Test
+    void personalEmailsWaitForAnAdminAndWorkEmailsVerifyThemselves() throws Exception {
+        String personal = register("ravi.hr@gmail.com", "Acme Software");
+        verifyEmail(personal);
+        mvc.perform(post("/api/account/company").header("Authorization", personal).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"companyWebsite\":\"acme.example\",\"jobTitle\":\"HR Manager\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.companyStatus").value("PENDING"));
+
+        String admin = login(DataSeeder.DEMO_ADMIN_EMAIL, DataSeeder.DEMO_ADMIN_PASSWORD);
+        String queue = mvc.perform(get("/api/admin/verifications").header("Authorization", admin))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        long id = 0;
+        for (JsonNode r : json.readTree(queue).get("pending")) if (r.get("email").asText().equals("ravi.hr@gmail.com")) id = r.get("userId").asLong();
+        assertThat(id).isPositive();
+        mvc.perform(post("/api/admin/verifications/" + id).header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"approve\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("VERIFIED"));
+        mvc.perform(get("/api/admin/verifications").header("Authorization", personal)).andExpect(status().isForbidden());
+
+        String work = register("neha@talent.acme.example", "Acme Software");
+        verifyEmail(work);
+        mvc.perform(post("/api/account/company").header("Authorization", work).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"companyWebsite\":\"https://www.acme.example/careers\",\"jobTitle\":\"Talent Partner\"}"))
+                .andExpect(jsonPath("$.companyStatus").value("VERIFIED"))
+                .andExpect(jsonPath("$.companyMethod").value("DOMAIN"));
+    }
 }

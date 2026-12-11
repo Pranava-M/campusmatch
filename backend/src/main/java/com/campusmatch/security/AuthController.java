@@ -31,9 +31,11 @@ public class AuthController {
             @NotBlank @Size(min = 8, max = 72, message = "must be 8 to 72 characters") String password,
             @NotBlank @Size(max = 120) String companyName) { }
 
-    public record UserView(long id, String email, String fullName, String companyName, String role) {
+    public record UserView(long id, String email, String fullName, String companyName, String role,
+                           boolean emailVerified, String companyStatus, String jobTitle) {
         static UserView of(AppUser u) {
-            return new UserView(u.getId(), u.getEmail(), u.getFullName(), u.getCompanyName(), u.getRole().name());
+            return new UserView(u.getId(), u.getEmail(), u.getFullName(), u.getCompanyName(), u.getRole().name(),
+                    u.isEmailVerified(), u.getCompanyStatus().name(), u.getJobTitle());
         }
     }
 

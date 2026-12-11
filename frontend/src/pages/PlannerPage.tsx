@@ -15,10 +15,11 @@ import type { ShortlistItem } from "../types";
 const DAY_COLORS = ["#2f55c4", "#148f77", "#7c5cc4", "#d0790a", "#c8492f", "#0e7fa6", "#8a5a2b"];
 const LONG_LEG_KM = 250;   // a longer straight-line hop than this starts a new day
 const STAY_KM = 80;        // farther than this from base at day end, the team stays overnight
+const TRAVEL_DAY_KM = 320; // a road trip longer than this gets a day of its own
 
 interface Stop { key: string; name: string; city: string; lat: number; lng: number; openings: number; pipelineId?: number; collegeId: number }
 interface Leg { from: string; to: string; km: number }
-interface Day { date: Date; stops: Stop[]; km: number; stay: boolean; legs: Leg[] }
+interface Day { date: Date; stops: Stop[]; km: number; stay: boolean; legs: Leg[]; travel?: boolean }
 
 const rupees = (v: number) => `₹${Math.round(v).toLocaleString("en-IN")}`;
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -102,30 +103,47 @@ export default function PlannerPage() {
     const ordered = route(home, chosen);
     const days: Day[] = [];
     let date = new Date(start + "T00:00:00");
-    const advance = () => { date = new Date(date); date.setDate(date.getDate() + 1); if (skipSunday && date.getDay() === 0) date.setDate(date.getDate() + 1); };
-    if (skipSunday && date.getDay() === 0) advance();
+    if (skipSunday && date.getDay() === 0) date.setDate(date.getDate() + 1);
+    const nextDate = () => { const d = new Date(date); d.setDate(d.getDate() + 1); if (skipSunday && d.getDay() === 0) d.setDate(d.getDate() + 1); return d; };
     let at: { lat: number; lng: number; name: string } = home;
     let current: Day | null = null;
+    const road = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => km(a.lat, a.lng, b.lat, b.lng) * ROAD_FACTOR;
+
+    const close = () => {
+      if (!current) return;
+      const back = road(at, home);
+      // Stay near the last campus unless home is a short drive away.
+      current.stay = back > STAY_KM * ROAD_FACTOR;
+      if (!current.stay) { current.km += back; current.legs.push({ from: at.name, to: home.name, km: back }); at = home; }
+      days.push(current); date = nextDate(); current = null;
+    };
+
     for (const s of ordered) {
-      const hop = km(at.lat, at.lng, s.lat, s.lng);
-      if (!current || current.stops.length >= perDay || (current.stops.length > 0 && hop > LONG_LEG_KM)) {
-        if (current) {
-          const last = current.stops[current.stops.length - 1];
-          current.stay = km(last.lat, last.lng, home.lat, home.lng) > STAY_KM;
-          if (!current.stay) { const back = km(last.lat, last.lng, home.lat, home.lng) * ROAD_FACTOR; current.km += back; current.legs.push({ from: last.name, to: home.name, km: back }); at = home; }
-          days.push(current); advance();
+      const hop = road(at, s);
+      if (current && (current.stops.length >= perDay || hop > LONG_LEG_KM)) close();
+      if (!current) {
+        const first = road(at, s);
+        if (first > TRAVEL_DAY_KM) {
+          // Too far to drive and run a drive on the same day: travel the day before and stay overnight.
+          days.push({ date, stops: [], km: first, stay: true, travel: true, legs: [{ from: at.name, to: s.city, km: first }] });
+          date = nextDate();
+          at = { lat: s.lat, lng: s.lng, name: s.city };
         }
         current = { date, stops: [], km: 0, stay: false, legs: [] };
       }
-      const leg = km(at.lat, at.lng, s.lat, s.lng) * ROAD_FACTOR;
+      const leg = road(at, s);
       current.km += leg; current.legs.push({ from: at.name, to: s.name, km: leg });
       current.stops.push(s);
       at = { lat: s.lat, lng: s.lng, name: s.name };
     }
     if (current) {
-      const back = km(at.lat, at.lng, home.lat, home.lng) * ROAD_FACTOR;
-      current.km += back; current.legs.push({ from: at.name, to: home.name, km: back });
-      days.push(current);
+      const back = road(at, home);
+      if (back > TRAVEL_DAY_KM) {
+        current.stay = true; days.push(current); date = nextDate();
+        days.push({ date, stops: [], km: back, stay: false, travel: true, legs: [{ from: at.name, to: home.name, km: back }] });
+      } else {
+        current.km += back; current.legs.push({ from: at.name, to: home.name, km: back }); days.push(current);
+      }
     }
     const totalKm = days.reduce((s, d) => s + d.km, 0);
     const nights = days.filter((d) => d.stay).length;
@@ -315,19 +333,19 @@ export default function PlannerPage() {
                     <motion.li key={di} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: di * 0.06 }}
                       className="relative grid grid-cols-[52px_1fr] gap-4 pb-6 last:pb-0">
                       {di < plan.days.length - 1 && <span className="absolute top-12 bottom-0 left-[25px] w-px bg-line" />}
-                      <span className="grid h-12 w-12 place-items-center rounded-xl text-white leading-none" style={{ background: DAY_COLORS[di % DAY_COLORS.length] }}>
+                      <span className={`grid h-12 w-12 place-items-center rounded-xl leading-none ${d.travel ? "border border-dashed border-line text-ink-soft" : "text-white"}`} style={d.travel ? undefined : { background: DAY_COLORS[di % DAY_COLORS.length] }}>
                         <span className="text-center"><span className="block text-[0.65rem] font-semibold opacity-80">{d.date.toLocaleDateString("en-IN", { month: "short" })}</span><span className="font-display text-lg font-semibold">{d.date.getDate()}</span></span>
                       </span>
-                      <div>
-                        <p className="font-semibold">Day {di + 1}, {d.date.toLocaleDateString("en-IN", { weekday: "long" })}</p>
-                        <p className="text-[0.82rem] text-muted">{Math.round(d.km)} km by road{d.stay ? ", stay overnight nearby" : ", back to base"}</p>
+                      <div className="min-w-0">
+                        <p className="font-semibold">Day {di + 1}, {d.date.toLocaleDateString("en-IN", { weekday: "long" })}{d.travel && <span className="ml-2 chip">Travel day</span>}</p>
+                        <p className="text-[0.82rem] text-muted">{d.travel ? `${d.legs[0].from} to ${d.legs[0].to}, ${Math.round(d.km)} km by road${d.stay ? ", stay overnight" : ""}` : `${Math.round(d.km)} km by road${d.stay ? ", stay overnight nearby" : ", back to base"}`}</p>
                         <ul className="mt-3 space-y-2">
                           {d.stops.map((s, si) => {
                             const plan2 = slots(d.stops.length);
                             return (
                               <li key={s.key} className="rounded-xl border border-line-soft bg-paper/60 p-3">
                                 <div className="flex items-start justify-between gap-3">
-                                  <div className="min-w-0"><p className="truncate font-medium">{s.name}</p><p className="text-[0.8rem] text-muted">{s.city}{s.openings ? `, ${s.openings} openings` : ""}</p></div>
+                                  <div className="min-w-0"><p className="truncate font-medium" title={s.name}>{s.name}</p><p className="text-[0.8rem] text-muted">{s.city}{s.openings ? `, ${s.openings} openings` : ""}</p></div>
                                   {d.stops.length > 1 && <span className="shrink-0 font-semibold text-ink-soft num">{plan2[si][0]}</span>}
                                 </div>
                                 {d.stops.length === 1 && (
@@ -388,9 +406,10 @@ function MiniCalendar({ days }: { days: Day[] }) {
         {Array.from({ length: count }, (_, i) => {
           const d = new Date(month.getFullYear(), month.getMonth(), i + 1);
           const di = marked.get(iso(d));
+          const travel = di !== undefined && days[di].travel;
           return (
-            <span key={i} className={`grid aspect-square place-items-center rounded-lg num ${di !== undefined ? "font-semibold text-white" : "text-ink-soft"}`}
-              style={di !== undefined ? { background: DAY_COLORS[di % DAY_COLORS.length] } : undefined}>{i + 1}</span>
+            <span key={i} className={`grid aspect-square place-items-center rounded-lg num ${travel ? "border border-dashed border-ink-soft/50 font-semibold" : di !== undefined ? "font-semibold text-white" : "text-ink-soft"}`}
+              style={di !== undefined && !travel ? { background: DAY_COLORS[di % DAY_COLORS.length] } : undefined}>{i + 1}</span>
           );
         })}
       </div>

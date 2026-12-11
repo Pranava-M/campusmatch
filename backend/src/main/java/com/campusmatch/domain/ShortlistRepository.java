@@ -26,4 +26,8 @@ public interface ShortlistRepository extends JpaRepository<ShortlistEntry, Long>
             """)
     Optional<ShortlistEntry> findExisting(@Param("ownerId") Long ownerId, @Param("collegeId") Long collegeId,
                                           @Param("roleCode") String roleCode);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("delete from ShortlistEntry e where e.owner.id = :ownerId")
+    void deleteAllForOwner(@Param("ownerId") Long ownerId);
 }
