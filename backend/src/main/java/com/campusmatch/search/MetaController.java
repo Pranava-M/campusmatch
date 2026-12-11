@@ -47,7 +47,7 @@ public class MetaController {
                 .toList();
     }
 
-    /** Progress of the OpenStreetMap college directory, and how many colleges it lists. */
+    /** Progress of the AICTE college directory, and how many colleges it lists. */
     @GetMapping("/directory")
     public com.campusmatch.data.DirectoryImporter.Status directory() {
         return directory.status();

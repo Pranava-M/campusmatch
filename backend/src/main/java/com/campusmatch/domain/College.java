@@ -74,5 +74,12 @@ public class College {
     public String getInstitutionType() { return institutionType; }
     public Integer getEstablished() { return established; }
     public String getNirfRankLabel() { return nirfRankLabel; }
+    /** Programmes the college is approved for, separated by "; " (AICTE directory only). */
+    @Column(length = 300)
+    private String programs;
+
+    public String getPrograms() { return programs; }
+    public void setPrograms(String programs) { this.programs = programs; }
+
     public String getDataNote() { return dataNote; }
 }

@@ -49,7 +49,7 @@ public class SearchService {
 
     /** A campus in range that publishes no placement figures: shown, never scored. */
     public record Listing(long id, String name, String city, double latitude, double longitude, double distanceKm,
-                          String institutionType) { }
+                          String institutionType, String programs) { }
 
     private static final int MAX_LISTED = 300;
 
@@ -93,7 +93,7 @@ public class SearchService {
                 .filter(c -> !statsByCollege.containsKey(c.getId()))
                 .map(c -> new Listing(c.getId(), c.getName(), c.getCity(), c.getLatitude(), c.getLongitude(),
                         Math.round(Stats.distanceKm(city.getLatitude(), city.getLongitude(), c.getLatitude(),
-                                c.getLongitude()) * 10) / 10.0, c.getInstitutionType()))
+                                c.getLongitude()) * 10) / 10.0, c.getInstitutionType(), c.getPrograms()))
                 .filter(l -> l.distanceKm() <= radius)
                 .sorted(Comparator.comparingDouble(Listing::distanceKm))
                 .toList();

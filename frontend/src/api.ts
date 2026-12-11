@@ -78,7 +78,7 @@ export const api = {
   cities: () => request<City[]>("/meta/cities"),
   roles: () => request<Role[]>("/meta/roles"),
   explore: () => request<CollegeSummary[]>("/explore/colleges"),
-  listed: () => request<[number, string, string, string, number, number, string | null][]>("/explore/listed"),
+  listed: () => request<[number, string, string, string, number, number, string | null, string | null][]>("/explore/listed"),
   directory: () => request<DirectoryStatus>("/meta/directory"),
 
   search: (req: SearchRequest) => request<SearchResponse>("/search", { method: "POST", json: req }),

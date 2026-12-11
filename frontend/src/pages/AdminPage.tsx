@@ -113,7 +113,7 @@ function UploadCard({ kind, title, columns, note, onDone }: (typeof UPLOADS)[num
   );
 }
 
-/** The OpenStreetMap directory of colleges without placement data: progress, and a button to fetch it again. */
+/** The AICTE directory of institutes without placement data: progress, and a button to fetch it again. */
 function DirectoryCard() {
   const [status, setStatus] = useState<DirectoryStatus | null>(null);
   useEffect(() => {
@@ -127,9 +127,9 @@ function DirectoryCard() {
   return (
     <section className="card mt-5 flex flex-wrap items-center justify-between gap-4 p-6">
       <div>
-        <h2 className="text-lg font-bold">College directory from OpenStreetMap</h2>
+        <h2 className="text-lg font-bold">College directory from AICTE</h2>
         <p className="mt-1 max-w-2xl text-sm text-ink-soft">
-          Engineering and technical colleges across India that publish no placement figures. They appear on maps and
+          All AICTE-approved institutes in India (2025-26) that publish no NIRF placement figures. They appear on maps and
           in search, but are never scored. {status && <>Listed now: <strong className="num">{status.listed.toLocaleString("en-IN")}</strong>.</>}
         </p>
         {status?.message && (

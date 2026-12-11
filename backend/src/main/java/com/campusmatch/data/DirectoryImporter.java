@@ -1,12 +1,11 @@
 package com.campusmatch.data;
 
-import com.campusmatch.domain.City;
-import com.campusmatch.domain.CityRepository;
 import com.campusmatch.domain.College;
 import com.campusmatch.domain.CollegeRepository;
-import com.campusmatch.scoring.Stats;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -15,9 +14,13 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import org.slf4j.Logger;
@@ -25,49 +28,50 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 /**
- * Loads a directory of engineering and technical colleges across India from OpenStreetMap
- * (amenity=college or university whose name says engineering, technology or polytechnic).
- * These colleges publish no NIRF placement figures, so they are listed on maps and in search
- * but never scored. Runs once in the background on first start; admins can run it again.
- * Data © OpenStreetMap contributors, available under the Open Database Licence.
+ * Loads the official list of AICTE-approved institutes (about 13,000 across India) from AICTE's public
+ * dashboard, tagged with the programmes each is approved for. These institutes publish no NIRF placement
+ * figures, so they are listed on maps, in search and in the explorer, but never scored. Each is placed at
+ * its district (looked up in a GeoNames place list), not at the exact campus. Runs once in the background
+ * on first start; admins can run it again.
  */
 @Component
 public class DirectoryImporter {
-    public static final String CODE_PREFIX = "OSM-";
+    public static final String CODE_PREFIX = "AICTE-";
     private static final Logger log = LoggerFactory.getLogger(DirectoryImporter.class);
 
-    private static final String QUERY = """
-            [out:json][timeout:180][bbox:%s];
-            nwr["amenity"~"^(college|university)$"]["name"~"ngineer|echnolog|olytechnic|IIT|NIT|IIIT|Engg|B.Tech",i];
-            out center tags;
-            """;
-    /** India split into tiles (south,west,north,east) so each query stays light for the public servers. */
-    private static final List<String> TILES = List.of(
-            "6.5,68.0,15.0,80.0", "6.5,80.0,15.0,97.5", "15.0,68.0,20.0,78.0", "15.0,78.0,20.0,97.5",
-            "20.0,68.0,24.5,78.0", "20.0,78.0,24.5,97.5", "24.5,68.0,29.0,78.0", "24.5,78.0,29.0,97.5",
-            "29.0,68.0,35.7,97.5");
-    private static final List<String> ENDPOINTS = List.of(
-            "https://overpass-api.de/api/interpreter",
-            "https://overpass.private.coffee/api/interpreter",
-            "https://overpass.kumi.systems/api/interpreter");
-    /** A listed college must be this close to a known Indian city or town, which also drops neighbouring countries. */
-    private static final double MAX_KM_FROM_TOWN = 45;
+    private static final String URL = "https://facilities.aicte-india.org/dashboard/pages/php/approvedinstituteserver.php"
+            + "?method=fetchdata&year=%s&program=%s&level=1&institutiontype=1&Women=1&Minority=1&state=%s&course=1";
+    private static final String YEAR = "2025-2026";
+    private static final List<String> PROGRAMS = List.of(
+            "Engineering and Technology", "Management", "Computer Applications", "MCA", "Pharmacy",
+            "Architecture", "Architecture and Town Planning", "Town Planning", "Planning",
+            "Hotel Management and Catering", "Applied Arts and Crafts");
+    private static final List<String> STATES = List.of(
+            "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh",
+            "Chhattisgarh", "Dadra and Nagar Haveli", "Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana",
+            "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh",
+            "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab",
+            "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal");
 
     public record Status(String state, long listed, String message) { }
 
+    private record Place(String state, double lat, double lng, long population) { }
+
+    private record Entry(String code, String name, String address, String district, String state, String type,
+                         Set<String> programs) { }
+
     private final CollegeRepository colleges;
-    private final CityRepository cities;
     private final ObjectMapper json;
     private final boolean autoImport;
     private final AtomicReference<Status> status = new AtomicReference<>(new Status("idle", 0, null));
 
-    public DirectoryImporter(CollegeRepository colleges, CityRepository cities, ObjectMapper json,
+    public DirectoryImporter(CollegeRepository colleges, ObjectMapper json,
                              @Value("${campusmatch.directory.auto-import:true}") boolean autoImport) {
         this.colleges = colleges;
-        this.cities = cities;
         this.json = json;
         this.autoImport = autoImport;
     }
@@ -85,7 +89,7 @@ public class DirectoryImporter {
     /** Starts an import in the background unless one is running. */
     public synchronized boolean start() {
         if ("running".equals(status.get().state())) return false;
-        status.set(new Status("running", 0, "Fetching colleges from OpenStreetMap"));
+        status.set(new Status("running", 0, "Fetching the AICTE list of approved institutes"));
         Thread t = new Thread(this::run, "directory-import");
         t.setDaemon(true);
         t.start();
@@ -93,124 +97,191 @@ public class DirectoryImporter {
     }
 
     private void run() {
-        List<String> todo = new ArrayList<>(TILES);
-        int added = 0;
-        // Each part is saved as soon as it arrives; parts that fail are tried again after the others
-        for (int pass = 1; pass <= 3 && !todo.isEmpty(); pass++) {
+        try {
+            Map<String, List<Place>> places = loadPlaces();
+            Set<String> withData = new HashSet<>();
+            for (College c : colleges.findAll()) {
+                if (!c.getCode().startsWith(CODE_PREFIX)) withData.add(normal(c.getName()) + "|" + c.getState());
+            }
+            HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build();
             List<String> failed = new ArrayList<>();
-            for (int i = 0; i < todo.size(); i++) {
-                status.set(new Status("running", 0, "Fetching part " + (i + 1) + " of " + todo.size()
-                        + (pass > 1 ? " (retry " + pass + ")" : "") + " from OpenStreetMap"));
-                try {
-                    List<JsonNode> elements = new ArrayList<>();
-                    fetch(QUERY.formatted(todo.get(i))).path("elements").forEach(elements::add);
-                    added += store(elements);
-                } catch (Exception e) {
-                    failed.add(todo.get(i));
-                    log.warn("College directory: part {} failed: {}", todo.get(i), e.getMessage());
+            int saved = 0;
+            for (int i = 0; i < STATES.size(); i++) {
+                String state = STATES.get(i);
+                status.set(new Status("running", 0, "Fetching " + state + " (" + (i + 1) + " of " + STATES.size() + ")"));
+                Map<String, Entry> entries = new LinkedHashMap<>();
+                boolean ok = false;
+                for (String program : PROGRAMS) {
+                    JsonNode rows = fetch(http, program, state);
+                    if (rows == null) continue;
+                    ok = true;
+                    for (JsonNode r : rows) {
+                        String perm = r.path(7).asText("");
+                        if (perm.isBlank()) perm = r.path(0).asText("");
+                        if (perm.isBlank()) continue;
+                        String id = perm;
+                        Entry e = entries.computeIfAbsent(id, k -> new Entry(CODE_PREFIX + clip(k, 14),
+                                tidy(r.path(1).asText("")), r.path(2).asText(""), r.path(3).asText(""), state,
+                                r.path(4).asText(""), new LinkedHashSet<>()));
+                        e.programs().add(program.equals("MCA") ? "Computer Applications" : program);
+                    }
                 }
+                if (!ok) { failed.add(state); continue; }
+                saved += store(entries.values(), places, withData);
             }
-            todo = failed;
+            String msg = "Listed " + saved + " AICTE-approved institutes"
+                    + (failed.isEmpty() ? "" : "; could not reach AICTE for " + String.join(", ", failed));
+            status.set(new Status(failed.isEmpty() ? "done" : "partial", 0, msg));
+            log.info("College directory: {}", msg);
+        } catch (Exception e) {
+            status.set(new Status("failed", 0, String.valueOf(e.getMessage())));
+            log.warn("College directory import failed", e);
         }
-        String msg = "Added or updated " + added + " listed colleges"
-                + (todo.isEmpty() ? "" : "; " + todo.size() + " of " + TILES.size() + " parts could not be fetched, run it again later");
-        status.set(new Status(todo.isEmpty() ? "done" : "partial", 0, msg));
-        log.info("College directory: {}", msg);
     }
 
-    /** Tries each server, and if all are busy waits and tries again, for up to about ten minutes. */
-    private JsonNode fetch(String query) throws Exception {
-        HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build();
-        String body = "data=" + URLEncoder.encode(query, StandardCharsets.UTF_8);
-        Exception last = null;
-        for (int round = 0; round < 3; round++) {
-          if (round > 0) Thread.sleep(30_000L);
-          for (String url : ENDPOINTS) {
+    private JsonNode fetch(HttpClient http, String program, String state) {
+        String url = URL.formatted(YEAR, enc(program), enc(state + " "));
+        for (int attempt = 0; attempt < 3; attempt++) {
             try {
-                HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(300))
-                        .header("Content-Type", "application/x-www-form-urlencoded")
-                        .header("User-Agent", "CampusMatch/1.0 (student project)")
-                        .POST(HttpRequest.BodyPublishers.ofString(body)).build();
+                HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(90))
+                        .header("User-Agent", "Mozilla/5.0 CampusMatch/1.0").GET().build();
                 HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
-                if (res.statusCode() == 200 && res.body().startsWith("{")) return json.readTree(res.body());
-                last = new IllegalStateException(url + " answered " + res.statusCode());
+                String body = res.body() == null ? "" : res.body().trim();
+                if (res.statusCode() == 200 && body.startsWith("[")) return json.readTree(body);
+                if (res.statusCode() == 200 && (body.isEmpty() || body.equals("null"))) return json.createArrayNode();
             } catch (Exception e) {
-                last = e;
+                log.debug("AICTE {} / {}: {}", state, program, e.getMessage());
             }
-          }
+            sleep(3000L * (attempt + 1));
         }
-        throw last == null ? new IllegalStateException("No Overpass server answered") : last;
+        return null;
     }
 
-    private int store(List<JsonNode> elements) {
-        List<City> towns = cities.findAll();
-        List<College> existing = colleges.findAll();
-        Set<String> knownNames = new HashSet<>();
-        List<College> withData = new ArrayList<>();
-        for (College c : existing) {
-            if (c.getCode().startsWith(CODE_PREFIX)) continue;
-            knownNames.add(normal(c.getName()));
-            withData.add(c);
-        }
-        Set<String> seenNames = new HashSet<>();
+    private int store(Iterable<Entry> entries, Map<String, List<Place>> places, Set<String> withData) {
+        Map<String, Integer> perDistrict = new HashMap<>();
         List<College> batch = new ArrayList<>();
-        int added = 0;
-        for (JsonNode e : elements) {
-            String name = e.path("tags").path("name").asText("").trim();
-            double lat = e.has("lat") ? e.path("lat").asDouble() : e.path("center").path("lat").asDouble(Double.NaN);
-            double lng = e.has("lon") ? e.path("lon").asDouble() : e.path("center").path("lon").asDouble(Double.NaN);
-            if (name.length() < 6 || Double.isNaN(lat) || Double.isNaN(lng)) continue;
-            String key = normal(name);
-            // Skip colleges we already have with real data, and duplicates mapped twice
-            if (knownNames.contains(key) || !seenNames.add(key + Math.round(lat * 20) + Math.round(lng * 20))) continue;
-            if (withData.stream().anyMatch(c -> Stats.distanceKm(lat, lng, c.getLatitude(), c.getLongitude()) < 0.4
-                    && similar(normal(c.getName()), key))) continue;
-            City town = nearest(towns, lat, lng);
-            if (town == null) continue;
-            String code = CODE_PREFIX + e.path("type").asText("n").charAt(0) + e.path("id").asText();
-            College c = colleges.findByCode(code).orElse(null);
-            String type = name.toLowerCase(Locale.ROOT).contains("polytechnic") ? "Polytechnic"
-                    : name.toLowerCase(Locale.ROOT).contains("university") ? "University" : "College";
-            String note = "Listed from OpenStreetMap. This college publishes no NIRF placement figures, so it is "
-                    + "shown on maps and in search but not scored.";
-            if (c == null) {
-                c = new College(code, clip(name, 250), town.getName(), town.getState(), lat, lng, null, null, null,
-                        type, null, note);
-            } else {
-                c.update(clip(name, 250), town.getName(), town.getState(), lat, lng, null, null, null, type, null, note);
+        int n = 0;
+        for (Entry e : entries) {
+            if (e.name().isBlank() || withData.contains(normal(e.name()) + "|" + e.state())) continue;
+            double[] at = locate(e, places);
+            if (at == null) continue;
+            // Several institutes in one district: spread their pins so each can be clicked
+            int k = perDistrict.merge(e.state() + e.district(), 1, Integer::sum) - 1;
+            double lat = at[0];
+            double lng = at[1];
+            if (k > 0) {
+                double ang = k * 2.399963;
+                double r = 0.012 * Math.sqrt(k);
+                lat += r * Math.cos(ang);
+                lng += r * Math.sin(ang);
             }
+            String city = title(e.district());
+            String note = "Listed from the AICTE list of approved institutes (" + YEAR + "). It publishes no NIRF "
+                    + "placement figures, so it is not scored. Map position is its district, not the exact campus.";
+            College c = colleges.findByCode(e.code()).orElse(null);
+            if (c == null) {
+                c = new College(e.code(), clip(e.name(), 250), city, e.state(), round(lat), round(lng), null, null,
+                        null, clip(e.type(), 60), null, note);
+            } else {
+                c.update(clip(e.name(), 250), city, e.state(), round(lat), round(lng), null, null, null,
+                        clip(e.type(), 60), null, note);
+            }
+            c.setPrograms(clip(String.join("; ", e.programs()), 300));
             batch.add(c);
-            added++;
+            n++;
             if (batch.size() >= 500) {
                 colleges.saveAll(batch);
                 batch.clear();
-                status.set(new Status("running", 0, "Saved " + added + " listed colleges"));
             }
         }
         colleges.saveAll(batch);
-        return added;
+        return n;
     }
 
-    private static City nearest(List<City> towns, double lat, double lng) {
-        City best = null;
-        double bestKm = MAX_KM_FROM_TOWN;
-        for (City t : towns) {
-            if (Math.abs(t.getLatitude() - lat) > 0.6 || Math.abs(t.getLongitude() - lng) > 0.7) continue;
-            double km = Stats.distanceKm(lat, lng, t.getLatitude(), t.getLongitude());
-            if (km < bestKm) { bestKm = km; best = t; }
+    /** The district's coordinates, else the largest place named in the address, else nothing. */
+    private static double[] locate(Entry e, Map<String, List<Place>> places) {
+        String state = e.state();
+        double[] hit = lookup(places, e.district(), state);
+        if (hit != null) return hit;
+        double[] best = null;
+        long bestPop = -1;
+        for (String w : e.address().toUpperCase(Locale.ROOT).split("[^A-Z]+")) {
+            if (w.length() < 5) continue;
+            for (Place p : places.getOrDefault(w, List.of())) {
+                if (p.state().equals(state) && p.population() > bestPop) {
+                    best = new double[] {p.lat(), p.lng()};
+                    bestPop = p.population();
+                }
+            }
         }
         return best;
+    }
+
+    private static double[] lookup(Map<String, List<Place>> places, String district, String state) {
+        String key = district.toUpperCase(Locale.ROOT).replaceAll("[^A-Z]", "");
+        for (String k : List.of(key, key.replace("DISTRICT", ""),
+                key.replaceAll("(RURAL|URBAN|NORTH|SOUTH|EAST|WEST|CITY|CENTRAL)$", ""))) {
+            for (Place p : places.getOrDefault(k, List.of())) {
+                if (p.state().equals(state)) return new double[] {p.lat(), p.lng()};
+            }
+        }
+        return null;
+    }
+
+    /** GeoNames places in India (data/places_in.csv), keyed by name in capitals without spaces. */
+    private static Map<String, List<Place>> loadPlaces() throws Exception {
+        Map<String, List<Place>> out = new HashMap<>();
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(
+                new ClassPathResource("data/places_in.csv").getInputStream(), StandardCharsets.UTF_8))) {
+            in.readLine();
+            String line;
+            while ((line = in.readLine()) != null) {
+                List<String> f = Csv.split(line);
+                if (f.size() < 5) continue;
+                String key = f.get(0).toUpperCase(Locale.ROOT).replaceAll("[^A-Z]", "");
+                out.computeIfAbsent(key, k -> new ArrayList<>()).add(new Place(f.get(1),
+                        Double.parseDouble(f.get(2)), Double.parseDouble(f.get(3)), Long.parseLong(f.get(4))));
+            }
+        }
+        out.values().forEach(l -> l.sort((a, b) -> Long.compare(b.population(), a.population())));
+        return out;
+    }
+
+    private static String enc(String s) {
+        return URLEncoder.encode(s, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
+    private static String tidy(String s) {
+        return s.replaceAll("\\s+", " ").replace("â\u0080\u0093", "-").trim();
+    }
+
+    private static String title(String s) {
+        StringBuilder b = new StringBuilder();
+        for (String w : s.trim().toLowerCase(Locale.ROOT).split("\\s+")) {
+            if (w.isEmpty()) continue;
+            if (b.length() > 0) b.append(' ');
+            b.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+        }
+        return b.toString();
     }
 
     private static String normal(String s) {
         return s.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
     }
 
-    private static boolean similar(String a, String b) {
-        return a.contains(b) || b.contains(a);
+    private static double round(double v) {
+        return Math.round(v * 10000) / 10000.0;
     }
 
     private static String clip(String s, int max) {
-        return s.length() <= max ? s : s.substring(0, max);
+        return s == null ? null : s.length() <= max ? s : s.substring(0, max);
+    }
+
+    private static void sleep(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

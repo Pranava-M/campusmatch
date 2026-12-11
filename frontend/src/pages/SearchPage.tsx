@@ -326,7 +326,7 @@ function ListedNearby({ result }: { result: SearchResponse }) {
         <h2 className="text-lg font-bold">
           {result.listedFound} more {result.listedFound === 1 ? "campus" : "campuses"} in range
         </h2>
-        <p className="text-sm text-muted">Listed from OpenStreetMap. They publish no placement figures, so they are not scored.</p>
+        <p className="text-sm text-muted">AICTE-approved institutes. They publish no NIRF placement figures, so they are not scored.</p>
       </div>
       <motion.ul layout className="relative mt-4 grid gap-2 sm:grid-cols-2">
         <AnimatePresence initial={false}>
@@ -336,7 +336,7 @@ function ListedNearby({ result }: { result: SearchResponse }) {
               className="flex items-center justify-between gap-3 rounded-lg border border-line-soft bg-paper/70 px-3 py-2">
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{l.name}</p>
-                <p className="text-[0.78rem] text-muted">{l.institutionType ?? "College"}, near {l.city}</p>
+                <p className="truncate text-[0.78rem] text-muted">{l.institutionType ?? "College"}, {l.city}{l.programs ? ` · ${l.programs.split("; ").slice(0, 2).join(", ")}` : ""}</p>
               </div>
               <span className="chip shrink-0"><MapPin size={12} /> {km(l.distanceKm)}</span>
             </motion.li>

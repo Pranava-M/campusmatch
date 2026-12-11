@@ -76,7 +76,7 @@ public class AdminController {
         }
     }
 
-    /** Fetches the OpenStreetMap college directory again, in the background. */
+    /** Fetches the AICTE college directory again, in the background. */
     @PostMapping("/directory/import")
     public DirectoryImporter.Status importDirectory() {
         directory.start();

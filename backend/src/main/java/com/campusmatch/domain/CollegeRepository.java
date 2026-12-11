@@ -12,7 +12,7 @@ public interface CollegeRepository extends JpaRepository<College, Long> {
     long countByCodeStartingWith(String prefix);
 
     @Query("""
-            select c.id, c.name, c.city, c.state, c.latitude, c.longitude, c.institutionType
+            select c.id, c.name, c.city, c.state, c.latitude, c.longitude, c.institutionType, c.programs
             from College c where c.code like :pattern order by c.state, c.city, c.name
             """)
     List<Object[]> findListed(@Param("pattern") String pattern);

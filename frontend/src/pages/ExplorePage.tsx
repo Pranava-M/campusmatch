@@ -39,7 +39,7 @@ export default function ExplorePage() {
   const [desc, setDesc] = useState(false);
   const [shown, setShown] = useState(25);
   const [hover, setHover] = useState<number | null>(null);
-  const [listed, setListed] = useState<[number, string, string, string, number, number, string | null][]>([]);
+  const [listed, setListed] = useState<[number, string, string, string, number, number, string | null, string | null][]>([]);
   const [showListed, setShowListed] = useState(true);
 
   useEffect(() => {
@@ -175,7 +175,7 @@ export default function ExplorePage() {
               {showListed && listedShown.map((l) => (
                 <CircleMarker key={`l${l[0]}`} center={[l[4], l[5]]} radius={2.6}
                   pathOptions={{ stroke: false, fillColor: "#8a97a8", fillOpacity: 0.6 }}>
-                  <MapTip direction="top" offset={[0, -3]}><strong>{l[1]}</strong><br />{l[2]}, {l[3]}. No published placement data.</MapTip>
+                  <MapTip direction="top" offset={[0, -3]}><strong>{l[1]}</strong><br />{l[2]}, {l[3]}{l[7] ? <><br />{l[7]}</> : null}<br />AICTE approved. No published placement data.</MapTip>
                 </CircleMarker>
               ))}
               {rows.map((c) => (

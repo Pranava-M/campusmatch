@@ -80,7 +80,7 @@ public class ExploreController {
         return out;
     }
 
-    /** Colleges listed from OpenStreetMap (no placement data), compact: id, name, city, state, lat, lng, type. */
+    /** Colleges listed from the AICTE directory (no placement data), compact: id, name, city, state, lat, lng, type, programmes. */
     @GetMapping("/listed")
     @Transactional(readOnly = true)
     public List<Object[]> listed() {

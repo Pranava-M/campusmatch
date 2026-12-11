@@ -216,7 +216,7 @@ export interface CollegeSummary {
   years: YearSummary[];
 }
 
-/** A campus that publishes no placement figures: listed from OpenStreetMap, never scored. */
+/** A campus that publishes no placement figures: listed from the AICTE directory, never scored. */
 export interface Listing {
   id: number;
   name: string;
@@ -225,6 +225,7 @@ export interface Listing {
   longitude: number;
   distanceKm: number;
   institutionType: string | null;
+  programs: string | null;
 }
 
 export interface DirectoryStatus {
