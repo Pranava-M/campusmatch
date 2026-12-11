@@ -29,7 +29,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <motion.div key={t.id} layout initial={{ opacity: 0, y: 20, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, x: 40 }}
               transition={{ type: "spring", stiffness: 420, damping: 32 }}
-              className="pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-lg bg-ink px-4 py-3 text-sm text-white shadow-lg">
+              className="pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-lg bg-ink px-4 py-3 text-sm text-paper shadow-lg">
               {t.tone === "done"
                 ? <CheckCircle2 size={18} className="shrink-0 text-[#6fd3bd]" />
                 : <AlertCircle size={18} className="shrink-0 text-[#ff9b85]" />}

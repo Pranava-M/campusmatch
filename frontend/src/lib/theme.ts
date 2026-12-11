@@ -1,41 +1,78 @@
 import { useSyncExternalStore } from "react";
 
+/** What the person chose. "system" follows the device. */
+export type ThemeChoice = "light" | "dark" | "system";
+/** What is actually on screen. */
 export type Theme = "light" | "dark";
-const KEY = "campusmatch.theme";
+export type MotionChoice = "full" | "reduced";
 
-function read(): Theme {
+const THEME_KEY = "campusmatch.theme";
+const MOTION_KEY = "campusmatch.motion";
+
+function stored<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
-    const saved = localStorage.getItem(KEY);
-    if (saved === "light" || saved === "dark") return saved;
+    const v = localStorage.getItem(key);
+    if (v && (allowed as readonly string[]).includes(v)) return v as T;
   } catch { /* storage can be unavailable */ }
-  return typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return fallback;
 }
 
-let current: Theme = typeof document === "undefined" ? "light" : read();
+const media = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
+let choice: ThemeChoice = typeof document === "undefined" ? "system" : stored(THEME_KEY, ["light", "dark", "system"] as const, "system");
+let motion: MotionChoice = typeof document === "undefined" ? "full" : stored(MOTION_KEY, ["full", "reduced"] as const, "full");
 const listeners = new Set<() => void>();
+const resolve = (c: ThemeChoice): Theme => (c === "system" ? (media?.matches ? "dark" : "light") : c);
+let current: Theme = resolve(choice);
 
-/** Puts the saved theme on <html> before the first paint. */
-export function applyTheme(theme: Theme = current) {
-  current = theme;
-  document.documentElement.dataset.theme = theme;
-}
-
-export function setTheme(theme: Theme) {
+function paint(animate: boolean) {
   const root = document.documentElement;
-  root.classList.add("theme-switching");
-  applyTheme(theme);
-  try { localStorage.setItem(KEY, theme); } catch { /* not kept between visits */ }
-  listeners.forEach((l) => l());
-  window.setTimeout(() => root.classList.remove("theme-switching"), 380);
+  if (animate) root.classList.add("theme-switching");
+  root.dataset.theme = current;
+  root.dataset.motion = motion;
+  if (animate) window.setTimeout(() => root.classList.remove("theme-switching"), 380);
 }
 
-export function useTheme(): [Theme, (t: Theme) => void] {
-  const theme = useSyncExternalStore(
-    (l) => { listeners.add(l); return () => listeners.delete(l); },
-    () => current,
-    () => "light" as Theme,
-  );
-  return [theme, setTheme];
+function emit() { listeners.forEach((l) => l()); }
+
+media?.addEventListener?.("change", () => {
+  if (choice !== "system") return;
+  current = resolve(choice);
+  paint(true);
+  emit();
+});
+
+/** Puts the saved look on <html> before the first paint. */
+export function applyTheme() { paint(false); }
+
+export function setThemeChoice(next: ThemeChoice) {
+  choice = next;
+  current = resolve(next);
+  try { localStorage.setItem(THEME_KEY, next); } catch { /* kept for this visit only */ }
+  paint(true);
+  emit();
+}
+
+export function setMotionChoice(next: MotionChoice) {
+  motion = next;
+  try { localStorage.setItem(MOTION_KEY, next); } catch { /* kept for this visit only */ }
+  paint(false);
+  emit();
+}
+
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+
+/** The theme on screen, and a setter that picks light or dark outright. */
+export function useTheme(): [Theme, (t: ThemeChoice) => void] {
+  const theme = useSyncExternalStore(subscribe, () => current, () => "light" as Theme);
+  return [theme, setThemeChoice];
+}
+
+export function useThemeChoice(): ThemeChoice {
+  return useSyncExternalStore(subscribe, () => choice, () => "system" as ThemeChoice);
+}
+
+export function useMotionChoice(): MotionChoice {
+  return useSyncExternalStore(subscribe, () => motion, () => "full" as MotionChoice);
 }
 
 /** Colours that JavaScript draws with (charts, 3D, map strokes), matched to the theme. */

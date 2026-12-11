@@ -391,7 +391,7 @@ function SortTabs({ value, onChange }: { value: Sort; onChange: (s: Sort) => voi
       role="tablist" aria-label="Sort by">
       {options.map(([k, label]) => (
         <button key={k} role="tab" aria-selected={value === k} onClick={() => onChange(k)}
-          className={`relative rounded-md px-3 py-1 ${value === k ? "font-semibold text-white" : "text-ink-soft hover:text-ink"}`}>
+          className={`relative rounded-md px-3 py-1 ${value === k ? "font-semibold text-paper" : "text-ink-soft hover:text-ink"}`}>
           {value === k && <motion.span layoutId="sort-pill" className="absolute inset-0 rounded-md bg-ink"
             transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
           <span className="relative">{label}</span>
@@ -509,7 +509,7 @@ function ResultRow({ rank, c, request, listed, onShortlist, picked, onPick }: {
     <article className="grid gap-x-6 gap-y-4 sm:grid-cols-[auto_1fr]">
       <div className="relative flex items-start gap-4 sm:block">
         <ScoreDial components={c.components} score={c.score} size={92} verdict={noPipeline ? undefined : c.verdict} />
-        <span className="absolute -top-1 -left-1 grid h-7 min-w-7 place-items-center rounded-full bg-ink px-1.5 text-[0.78rem] font-bold text-white ring-4 ring-surface num">
+        <span className="absolute -top-1 -left-1 grid h-7 min-w-7 place-items-center rounded-full bg-ink px-1.5 text-[0.78rem] font-bold text-paper ring-4 ring-surface num">
           {rank}
         </span>
       </div>
@@ -617,7 +617,7 @@ function PlanCard({ result, request }: { result: SearchResponse; request: Search
             <span className="absolute top-3 bottom-3 left-[11px] border-l-2 border-dashed border-line" />
             {plan.stops.map((s, i) => (
               <motion.li variants={itemVariants} key={s.collegeId} className="relative flex items-center gap-3 py-2">
-                <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink text-[0.72rem] font-bold text-white num">{i + 1}</span>
+                <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink text-[0.72rem] font-bold text-paper num">{i + 1}</span>
                 <div className="min-w-0 flex-1">
                   <Link to={detailLink(s.collegeId, request)} className="block truncate text-sm font-semibold hover:text-lapis">{s.name}</Link>
                   <div className="mt-1 h-1 overflow-hidden rounded-full bg-line-soft">

@@ -1,6 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../api";
-import type { AdminCollege, ImportResult, DirectoryStatus } from "../types";
+import type { AdminCollege, ImportResult, DirectoryStatus, VerificationRequest } from "../types";
+import { AnimatePresence, motion } from "motion/react";
+import { CheckCircle2, ExternalLink, ShieldCheck, XCircle } from "lucide-react";
+import { useToast } from "../components/Toast";
 
 const UPLOADS = [
   {
@@ -32,6 +35,7 @@ export default function AdminPage() {
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         {UPLOADS.map((u) => <UploadCard key={u.kind} {...u} onDone={reload} />)}
       </div>
+      <VerificationQueue />
       <DirectoryCard />
 
       <section className="card mt-7 overflow-x-auto p-6">
@@ -144,6 +148,69 @@ function DirectoryCard() {
           .then((r) => r.json()).then(setStatus)}>
         {running ? "Fetching" : "Fetch again"}
       </button>
+    </section>
+  );
+}
+
+/** HR verification requests that a work-email domain could not settle on its own. */
+function VerificationQueue() {
+  const [queue, setQueue] = useState<{ pending: VerificationRequest[]; recent: VerificationRequest[] } | null>(null);
+  const [notes, setNotes] = useState<Record<number, string>>({});
+  const toast = useToast();
+  const load = () => api.verifications().then(setQueue).catch(() => setQueue({ pending: [], recent: [] }));
+  useEffect(() => { load(); }, []);
+
+  async function decide(r: VerificationRequest, approve: boolean) {
+    try {
+      await api.decideVerification(r.userId, approve, notes[r.userId]);
+      toast(approve ? `Verified ${r.fullName}` : `Declined ${r.fullName}`);
+      load();
+    } catch (e) { toast((e as Error).message, "error"); }
+  }
+
+  return (
+    <section className="mt-8 rounded-2xl border border-line bg-surface">
+      <div className="flex items-center justify-between border-b border-line-soft px-6 py-4">
+        <h2 className="section-title flex items-center gap-2"><ShieldCheck size={18} className="text-lapis" />HR verification requests</h2>
+        <span className="text-sm text-muted">{queue ? `${queue.pending.length} waiting` : "Loading"}</span>
+      </div>
+      {queue && queue.pending.length === 0 && <p className="px-6 py-5 text-sm text-ink-soft">Nothing to review. Requests from work emails on the company's own domain are approved automatically.</p>}
+      <ul className="divide-y divide-line-soft">
+        <AnimatePresence initial={false}>
+          {queue?.pending.map((r) => (
+            <motion.li key={r.userId} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }} className="grid gap-4 px-6 py-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+              <div className="min-w-0">
+                <p className="font-semibold">{r.fullName} <span className="font-normal text-muted">{r.jobTitle ? `, ${r.jobTitle}` : ""} at {r.companyName}</span></p>
+                <p className="mt-1 text-sm text-ink-soft">{r.email}{r.personalEmail && <span className="ml-2 chip bg-marigold-wash text-ink">Personal email</span>}</p>
+                <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                  {r.companyWebsite && <a className="flex items-center gap-1 text-lapis" href={/^https?:/.test(r.companyWebsite) ? r.companyWebsite : `https://${r.companyWebsite}`} target="_blank" rel="noreferrer">{r.companyWebsite}<ExternalLink size={12} /></a>}
+                  {r.linkedinUrl && <a className="flex items-center gap-1 text-lapis" href={/^https?:/.test(r.linkedinUrl) ? r.linkedinUrl : `https://${r.linkedinUrl}`} target="_blank" rel="noreferrer">LinkedIn<ExternalLink size={12} /></a>}
+                </div>
+                {r.note && <p className="mt-2 rounded-lg bg-paper px-3 py-2 text-sm text-ink-soft">{r.note}</p>}
+                {r.requestedAt && <p className="mt-2 text-[0.8rem] text-muted">Asked {new Date(r.requestedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>}
+              </div>
+              <div className="space-y-2">
+                <input className="field text-sm" placeholder="Note to the person (optional)" value={notes[r.userId] ?? ""} onChange={(e) => setNotes({ ...notes, [r.userId]: e.target.value })} />
+                <div className="flex gap-2">
+                  <button className="btn btn-primary flex-1" onClick={() => decide(r, true)}><CheckCircle2 size={15} />Approve</button>
+                  <button className="btn btn-quiet flex-1 text-warn" onClick={() => decide(r, false)}><XCircle size={15} />Decline</button>
+                </div>
+              </div>
+            </motion.li>
+          ))}
+        </AnimatePresence>
+      </ul>
+      {queue && queue.recent.length > 0 && (
+        <details className="border-t border-line-soft px-6 py-4 text-sm">
+          <summary className="cursor-pointer font-semibold text-ink-soft">Recently settled ({queue.recent.length})</summary>
+          <ul className="mt-3 space-y-1.5">
+            {queue.recent.map((r) => (
+              <li key={r.userId} className="flex flex-wrap justify-between gap-2"><span>{r.fullName}, {r.companyName}</span>
+                <span className={r.status === "VERIFIED" ? "text-good" : "text-warn"}>{r.status === "VERIFIED" ? "Verified" : "Declined"}{r.method === "DOMAIN" ? " by email domain" : r.method === "ADMIN" ? " by admin" : ""}</span></li>
+            ))}
+          </ul>
+        </details>
+      )}
     </section>
   );
 }

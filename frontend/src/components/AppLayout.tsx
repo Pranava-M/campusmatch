@@ -1,11 +1,13 @@
-import { Compass, Database, Gauge, IndianRupee, KanbanSquare, LogOut, Map as MapIcon, Route, Search, SearchCheck } from "lucide-react";
+import { Compass, Database, Gauge, IndianRupee, KanbanSquare, Map as MapIcon, Route, Search, SearchCheck, ShieldCheck, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import CommandPalette from "./CommandPalette";
 import Logo from "./Logo";
-import ThemeToggle, { ThemeSwitch } from "./ThemeToggle";
+import AccountMenu from "./AccountMenu";
+import { api } from "../api";
+import { setMotionChoice, setThemeChoice } from "../lib/theme";
 import { useTheme } from "../lib/theme";
 
 function NavItem({ to, icon, children }: { to: string; icon: ReactNode; children: ReactNode }) {
@@ -36,25 +38,40 @@ function Group({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function initials(name?: string) {
-  return (name ?? "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
-}
-
 export default function AppLayout() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [theme] = useTheme();
+  const [hideBanner, setHideBanner] = useState(false);
+
+  // Settings saved on the account follow the person to any device they sign in on.
+  useEffect(() => {
+    api.account().then((a) => {
+      const p = a.preferences ?? {};
+      if (p.theme) setThemeChoice(p.theme);
+      if (p.motion) setMotionChoice(p.motion);
+      try { if (p.startPage) localStorage.setItem("campusmatch.start", p.startPage); } catch { /* ignore */ }
+    }).catch(() => { /* the app works without them */ });
+  }, []);
+
+  // Ctrl+, (Cmd+, on a Mac) opens settings from anywhere in the app.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === ",") { e.preventDefault(); navigate("/app/settings"); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate]);
+
+  const needsCheck = user?.role === "HR" && (user.companyStatus === "NONE" || user.companyStatus === "REJECTED") && !location.pathname.startsWith("/app/settings");
 
   return (
     <div className="min-h-screen bg-paper lg:grid lg:grid-cols-[256px_1fr]">
       <aside className="flex flex-col border-b border-line bg-paper px-3 py-3 lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-b-0 lg:px-4 lg:py-6">
         <div className="flex items-center justify-between px-2 lg:block">
           <NavLink to="/" aria-label="CampusMatch home"><Logo light={theme === "dark"} /></NavLink>
-          <div className="flex items-center gap-2 lg:hidden">
-            <ThemeToggle />
-            <button className="btn btn-quiet py-1.5 text-sm" onClick={() => { signOut(); navigate("/"); }}>Sign out</button>
-          </div>
+          <div className="w-[220px] lg:hidden"><AccountMenu placement="down" /></div>
         </div>
 
         <button onClick={() => window.dispatchEvent(new Event("campusmatch:palette"))}
@@ -84,25 +101,26 @@ export default function AppLayout() {
           )}
         </nav>
 
-        <div className="mt-auto hidden space-y-3 lg:block">
-          <ThemeSwitch />
-          <div className="flex items-center gap-3 rounded-[12px] border border-line bg-surface p-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-lapis text-sm font-semibold text-white">
-              {initials(user?.fullName)}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{user?.fullName}</p>
-              <p className="truncate text-[0.78rem] text-muted">{user?.companyName}</p>
-            </div>
-            <button className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-line-soft hover:text-ink" title="Sign out"
-              aria-label="Sign out" onClick={() => { signOut(); navigate("/"); }}>
-              <LogOut size={15} />
-            </button>
-          </div>
+        <div className="mt-auto hidden lg:block">
+          <AccountMenu />
         </div>
       </aside>
       <CommandPalette />
       <main className="min-w-0">
+        <AnimatePresence>
+          {needsCheck && !hideBanner && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+              <div className="flex items-center gap-3 border-b border-line bg-lapis-wash/70 px-5 py-2.5 text-sm sm:px-10">
+                <ShieldCheck size={16} className="shrink-0 text-lapis" />
+                <p className="flex-1 text-ink-soft">
+                  {user?.companyStatus === "REJECTED" ? "Your HR verification was not approved." : "Confirm you work in HR at " + user?.companyName + " so colleges know your drives are genuine."}
+                  {" "}<button className="font-semibold text-lapis" onClick={() => navigate("/app/settings?tab=verification")}>{user?.companyStatus === "REJECTED" ? "See why" : "Verify now"}</button>
+                </p>
+                <button aria-label="Hide" className="text-muted hover:text-ink" onClick={() => setHideBanner(true)}><X size={15} /></button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <AnimatePresence mode="wait">
           <motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }} transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}>

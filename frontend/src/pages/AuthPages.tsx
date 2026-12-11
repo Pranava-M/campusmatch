@@ -100,11 +100,15 @@ function Field(props: { label: string; type?: string; value: string; onChange: (
   );
 }
 
+function startPage() {
+  try { return localStorage.getItem("campusmatch.start") === "search" ? "/app/search" : "/app/home"; } catch { return "/app/home"; }
+}
+
 export function LoginPage() {
   const { user, signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? "/app/home";
+  const from = (location.state as { from?: string } | null)?.from ?? startPage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -165,7 +169,7 @@ export function RegisterPage() {
     setError(null);
     try {
       await register(form);
-      navigate("/app/home", { replace: true });
+      navigate("/verify-email", { replace: true });
     } catch (err) {
       setError((err as Error).message);
     } finally {

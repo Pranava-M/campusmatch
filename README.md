@@ -28,6 +28,35 @@ in the explorer and under "more campuses in range" so HR can see every option ne
 placement figures, so they are listed but never scored or ranked. An admin can fetch the list again from the
 Campus data page.
 
+## Accounts and verification
+
+New accounts confirm their email with a 6-digit code before they can use the app. After that, HR users verify
+that they work at the company they named (Settings, then HR verification):
+
+- If the work email is on the company website's domain (`neha@acme.com` and `acme.com`), they are verified at once.
+- A personal address (Gmail, Outlook, Yahoo and so on) or a different domain goes to an admin, who sees the
+  request on the Campus data page with the person's LinkedIn and title, and approves or declines it.
+
+The demo accounts are already verified.
+
+### Sending real emails
+
+With no mail server configured, no email is sent and the code is shown on the verification screen, so the
+project runs on a laptop. To send real emails, set these before starting the backend (Gmail needs an
+[app password](https://support.google.com/accounts/answer/185833); Amazon SES or Brevo work the same way):
+
+```powershell
+$env:SPRING_MAIL_HOST = "smtp.gmail.com"
+$env:SPRING_MAIL_PORT = "587"
+$env:SPRING_MAIL_USERNAME = "you@gmail.com"
+$env:SPRING_MAIL_PASSWORD = "your-16-letter-app-password"
+$env:SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH = "true"
+$env:SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE = "true"
+$env:CAMPUSMATCH_MAIL_FROM = "CampusMatch <you@gmail.com>"
+# In production, never show codes on screen:
+$env:CAMPUSMATCH_MAIL_SHOW_CODES_WITHOUT_SERVER = "false"
+```
+
 ## Features
 
 - **Sign in and accounts** for HR users, with JWT authentication and an admin role (Spring Security)

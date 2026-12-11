@@ -1,6 +1,7 @@
 import type {
   AdminCollege, City, CollegeDetail, ImportResult, Role, SearchRequest, SearchResponse,
-  ShortlistItem, ShortlistStatus, User, CollegeSummary, DirectoryStatus } from "./types";
+  ShortlistItem, ShortlistStatus, User, CollegeSummary, DirectoryStatus,
+  Account, CodeSent, Preferences, VerificationRequest } from "./types";
 
 const TOKEN_KEY = "campusmatch.token";
 
@@ -74,6 +75,20 @@ export const api = {
   register: (data: { fullName: string; email: string; password: string; companyName: string }) =>
     request<AuthResponse>("/auth/register", { method: "POST", json: data }),
   me: () => request<User>("/auth/me"),
+
+  account: () => request<Account>("/account"),
+  updateAccount: (changes: { fullName?: string; jobTitle?: string; phone?: string; companyName?: string; preferences?: Preferences }) =>
+    request<Account>("/account", { method: "PATCH", json: changes }),
+  sendCode: () => request<CodeSent>("/account/email/send", { method: "POST" }),
+  verifyCode: (code: string) => request<Account>("/account/email/verify", { method: "POST", json: { code } }),
+  requestCompany: (data: { companyWebsite: string; linkedinUrl?: string; jobTitle: string; note?: string }) =>
+    request<Account>("/account/company", { method: "POST", json: data }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<void>("/account/password", { method: "POST", json: { currentPassword, newPassword } }),
+  deleteAccount: (password: string) => request<void>("/account/delete", { method: "POST", json: { password } }),
+  verifications: () => request<{ pending: VerificationRequest[]; recent: VerificationRequest[] }>("/admin/verifications"),
+  decideVerification: (userId: number, approve: boolean, note?: string) =>
+    request<VerificationRequest>(`/admin/verifications/${userId}`, { method: "POST", json: { approve, note } }),
 
   cities: () => request<City[]>("/meta/cities"),
   roles: () => request<Role[]>("/meta/roles"),

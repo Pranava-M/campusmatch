@@ -9,6 +9,8 @@ interface AuthState {
   signIn: (email: string, password: string) => Promise<void>;
   register: (data: { fullName: string; email: string; password: string; companyName: string }) => Promise<void>;
   signOut: () => void;
+  /** Replaces the signed-in user after a change on the server (verified email, new name, and so on). */
+  setUser: (u: User) => void;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -46,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, register, signOut }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, loading, signIn, register, signOut, setUser }}>{children}</AuthContext.Provider>
   );
 }
 
@@ -56,11 +58,12 @@ export function useAuth(): AuthState {
   return ctx;
 }
 
-export function RequireAuth({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
+export function RequireAuth({ children, admin = false, allowUnverified = false }: { children: ReactNode; admin?: boolean; allowUnverified?: boolean }) {
   const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) return <p className="p-10 text-muted">Loading your account</p>;
+  if (loading) return <div className="grid min-h-screen place-items-center text-muted">Loading your account</div>;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
-  if (admin && user.role !== "ADMIN") return <Navigate to="/app/search" replace />;
+  if (!user.emailVerified && !allowUnverified) return <Navigate to="/verify-email" replace />;
+  if (admin && user.role !== "ADMIN") return <Navigate to="/app/home" replace />;
   return <>{children}</>;
 }

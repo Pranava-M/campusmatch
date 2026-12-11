@@ -3,12 +3,71 @@
 export type Verdict = "STRONG" | "GOOD" | "FAIR" | "WEAK" | "OFFER_BELOW_MARKET" | "NO_PIPELINE";
 export type PartKey = "package" | "placement" | "talent" | "trend" | "quality";
 
+export type CompanyStatus = "NONE" | "PENDING" | "VERIFIED" | "REJECTED";
+
 export interface User {
   id: number;
   email: string;
   fullName: string;
   companyName: string;
   role: "HR" | "ADMIN";
+  emailVerified: boolean;
+  companyStatus: CompanyStatus;
+  jobTitle: string | null;
+}
+
+export interface Preferences {
+  theme?: "light" | "dark" | "system";
+  motion?: "full" | "reduced";
+  startPage?: "home" | "search";
+  driveReminders?: boolean;
+  weeklyDigest?: boolean;
+  verificationUpdates?: boolean;
+}
+
+export interface Account {
+  id: number;
+  email: string;
+  fullName: string;
+  companyName: string;
+  role: "HR" | "ADMIN";
+  emailVerified: boolean;
+  jobTitle: string | null;
+  phone: string | null;
+  companyWebsite: string | null;
+  linkedinUrl: string | null;
+  companyStatus: CompanyStatus;
+  companyMethod: "DOMAIN" | "ADMIN" | null;
+  companyNote: string | null;
+  companyRequestedAt: string | null;
+  companyReviewedAt: string | null;
+  personalEmail: boolean;
+  preferences: Preferences;
+  createdAt: string;
+  mailEnabled: boolean;
+}
+
+export interface CodeSent {
+  emailed: boolean;
+  sentTo: string;
+  devCode: string | null;
+  resendInSeconds: number;
+}
+
+export interface VerificationRequest {
+  userId: number;
+  fullName: string;
+  email: string;
+  personalEmail: boolean;
+  companyName: string;
+  jobTitle: string | null;
+  companyWebsite: string | null;
+  linkedinUrl: string | null;
+  note: string | null;
+  status: CompanyStatus;
+  method: "DOMAIN" | "ADMIN" | null;
+  requestedAt: string | null;
+  reviewedAt: string | null;
 }
 
 export interface City {

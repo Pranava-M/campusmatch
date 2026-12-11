@@ -6,6 +6,7 @@
         var t = localStorage.getItem("campusmatch.theme");
         if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.dataset.theme = t;
+        document.documentElement.dataset.motion = localStorage.getItem("campusmatch.motion") === "reduced" ? "reduced" : "full";
       } catch (e) {}
     </script>
     <meta charset="UTF-8" />

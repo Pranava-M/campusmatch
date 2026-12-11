@@ -13,7 +13,6 @@ import collegeNames from "../lib/collegeNames.json";
 import scenes from "../lib/demoScenes.json";
 import { percentileOf } from "../lib/salary";
 import type { PartKey, ScoreComponent, Verdict } from "../types";
-import ThemeToggle from "../components/ThemeToggle";
 import { themeColors, useTheme } from "../lib/theme";
 
 const CampusScene = lazy(() => import("../components/CampusScene"));
@@ -89,7 +88,6 @@ export default function LandingPage() {
         <nav className="flex items-center gap-5 text-[0.95rem]" aria-label="Site">
           <a href="#score" className="hidden text-ink-soft hover:text-ink sm:inline">How the score works</a>
           <a href="#data" className="hidden text-ink-soft hover:text-ink sm:inline">The data</a>
-          <ThemeToggle />
           {!user && <Link to="/login" className="text-ink-soft hover:text-ink">Sign in</Link>}
           <Link to={start} className="btn btn-primary">{user ? "Open CampusMatch" : "Try the demo"}</Link>
         </nav>
@@ -142,7 +140,7 @@ export default function LandingPage() {
             {SCENES.map((s, i) => (
               <button key={s.city} role="tab" aria-selected={i === index} onClick={() => setIndex(i)}
                 className={`relative overflow-hidden rounded-md border px-3 py-1.5 text-sm transition-colors ${
-                  i === index ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink-soft hover:border-ink-soft"}`}>
+                  i === index ? "border-ink bg-ink text-paper" : "border-line bg-surface text-ink-soft hover:border-ink-soft"}`}>
                 {s.city}
                 {i === index && !paused && !still && (
                   <motion.span key={`bar${index}`} className="absolute bottom-0 left-0 h-[2px] bg-marigold"
