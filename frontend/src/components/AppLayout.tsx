@@ -68,7 +68,7 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen bg-paper lg:grid lg:grid-cols-[256px_1fr]">
-      <aside className="flex flex-col border-b border-line bg-paper px-3 py-3 lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-b-0 lg:px-4 lg:py-6">
+      <aside className="relative z-30 flex flex-col border-b border-line bg-paper px-3 py-3 lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-b-0 lg:px-4 lg:py-6">
         <div className="flex items-center justify-between px-2 lg:block">
           <NavLink to="/" aria-label="CampusMatch home"><Logo light={theme === "dark"} /></NavLink>
           <div className="w-[220px] lg:hidden"><AccountMenu placement="down" /></div>

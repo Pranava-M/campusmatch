@@ -180,7 +180,7 @@ function VerificationQueue() {
           {queue?.pending.map((r) => (
             <motion.li key={r.userId} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }} className="grid gap-4 px-6 py-5 lg:grid-cols-[minmax(0,1fr)_320px]">
               <div className="min-w-0">
-                <p className="font-semibold">{r.fullName} <span className="font-normal text-muted">{r.jobTitle ? `, ${r.jobTitle}` : ""} at {r.companyName}</span></p>
+                <p className="font-semibold">{r.fullName}<span className="font-normal text-muted">{r.jobTitle ? `, ${r.jobTitle}` : ""} at {r.companyName}</span></p>
                 <p className="mt-1 text-sm text-ink-soft">{r.email}{r.personalEmail && <span className="ml-2 chip bg-marigold-wash text-ink">Personal email</span>}</p>
                 <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
                   {r.companyWebsite && <a className="flex items-center gap-1 text-lapis" href={/^https?:/.test(r.companyWebsite) ? r.companyWebsite : `https://${r.companyWebsite}`} target="_blank" rel="noreferrer">{r.companyWebsite}<ExternalLink size={12} /></a>}

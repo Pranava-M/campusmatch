@@ -99,9 +99,11 @@ export default function VerifyEmailPage() {
             ) : (
               <motion.div key="form" exit={{ opacity: 0 }}>
                 <span className="grid h-12 w-12 place-items-center rounded-2xl bg-lapis-wash text-lapis"><MailCheck size={22} /></span>
-                <h1 className="mt-5 font-display text-[1.75rem] font-semibold tracking-tight">Check your email</h1>
+                <h1 className="mt-5 font-display text-[1.75rem] font-semibold tracking-tight">{sent && !sent.emailed ? "Confirm your email" : "Check your email"}</h1>
                 <p className="mt-2 text-ink-soft">
-                  {sent ? <>We sent a 6-digit code to <strong className="font-semibold text-ink">{sent.sentTo}</strong>. It expires in 15 minutes.</> : "Sending your code."}
+                  {!sent ? "Sending your code." : sent.emailed
+                    ? <>We sent a 6-digit code to <strong className="font-semibold text-ink">{sent.sentTo}</strong>. It expires in 15 minutes.</>
+                    : <>Enter the 6-digit code for <strong className="font-semibold text-ink">{sent.sentTo}</strong>. It expires in 15 minutes.</>}
                 </p>
 
                 {sent?.devCode && (
