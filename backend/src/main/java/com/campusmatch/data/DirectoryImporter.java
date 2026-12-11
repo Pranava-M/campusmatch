@@ -99,6 +99,7 @@ public class DirectoryImporter {
     private void run() {
         try {
             Map<String, List<Place>> places = loadPlaces();
+            Map<String, double[]> hq = loadDistrictHeadquarters();
             Set<String> withData = new HashSet<>();
             for (College c : colleges.findAll()) {
                 if (!c.getCode().startsWith(CODE_PREFIX)) withData.add(normal(c.getName()) + "|" + c.getState());
@@ -127,7 +128,7 @@ public class DirectoryImporter {
                     }
                 }
                 if (!ok) { failed.add(state); continue; }
-                saved += store(entries.values(), places, withData);
+                saved += store(entries.values(), places, hq, withData);
             }
             String msg = "Listed " + saved + " AICTE-approved institutes"
                     + (failed.isEmpty() ? "" : "; could not reach AICTE for " + String.join(", ", failed));
@@ -157,13 +158,14 @@ public class DirectoryImporter {
         return null;
     }
 
-    private int store(Iterable<Entry> entries, Map<String, List<Place>> places, Set<String> withData) {
+    private int store(Iterable<Entry> entries, Map<String, List<Place>> places, Map<String, double[]> hq,
+                      Set<String> withData) {
         Map<String, Integer> perDistrict = new HashMap<>();
         List<College> batch = new ArrayList<>();
         int n = 0;
         for (Entry e : entries) {
             if (e.name().isBlank() || withData.contains(normal(e.name()) + "|" + e.state())) continue;
-            double[] at = locate(e, places);
+            double[] at = locate(e, places, hq);
             if (at == null) continue;
             // Several institutes in one district: spread their pins so each can be clicked
             int k = perDistrict.merge(e.state() + e.district(), 1, Integer::sum) - 1;
@@ -198,10 +200,12 @@ public class DirectoryImporter {
         return n;
     }
 
-    /** The district's coordinates, else the largest place named in the address, else nothing. */
-    private static double[] locate(Entry e, Map<String, List<Place>> places) {
+    /** The district's coordinates, else its headquarters, else the largest place named in the address. */
+    private static double[] locate(Entry e, Map<String, List<Place>> places, Map<String, double[]> hq) {
         String state = e.state();
         double[] hit = lookup(places, e.district(), state);
+        if (hit != null) return hit;
+        hit = hq.get(e.district().trim().toUpperCase(Locale.ROOT));
         if (hit != null) return hit;
         double[] best = null;
         long bestPop = -1;
@@ -226,6 +230,23 @@ public class DirectoryImporter {
             }
         }
         return null;
+    }
+
+    /** Districts whose names are not towns, mapped to their headquarters (data/district_hq.csv). */
+    private static Map<String, double[]> loadDistrictHeadquarters() throws Exception {
+        Map<String, double[]> out = new HashMap<>();
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(
+                new ClassPathResource("data/district_hq.csv").getInputStream(), StandardCharsets.UTF_8))) {
+            in.readLine();
+            String line;
+            while ((line = in.readLine()) != null) {
+                List<String> f = Csv.split(line);
+                if (f.size() < 4) continue;
+                out.put(f.get(0).trim().toUpperCase(Locale.ROOT),
+                        new double[] {Double.parseDouble(f.get(2)), Double.parseDouble(f.get(3))});
+            }
+        }
+        return out;
     }
 
     /** GeoNames places in India (data/places_in.csv), keyed by name in capitals without spaces. */
