@@ -39,7 +39,7 @@
     {
       "label": "Frontend: run",
       "type": "shell",
-      "command": "npm install --no-audit --no-fund && npm run dev",
+      "command": "npm run dev:fresh",
       "options": {
         "cwd": "${workspaceFolder}/frontend"
       },
