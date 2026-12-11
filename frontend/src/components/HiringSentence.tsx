@@ -59,7 +59,7 @@ export default function HiringSentence({ initial, cities, roles, busy, onSubmit 
         {RADII.map((r) => <option key={r} value={r}>{r} km</option>)}
       </select>
       <span> of </span>
-      <input aria-label="City or town" className="slot" style={fit(form.city || "City", 0.8)} value={form.city}
+      <input aria-label="City or town" className="slot" style={fit(form.city || "City", 1.7)} value={form.city}
         list="campusmatch-cities" autoComplete="off" spellCheck={false} placeholder="City"
         onFocus={(e) => e.currentTarget.select()} onChange={(e) => set("city", e.target.value)} />
       <datalist id="campusmatch-cities">
