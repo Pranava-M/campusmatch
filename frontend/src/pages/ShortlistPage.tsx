@@ -2,18 +2,20 @@ import { Download, GripVertical, Trash2 } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import Contours from "../components/Contours";
 import { api } from "../api";
 import { useToast } from "../components/Toast";
 import { lpa, plural } from "../lib/format";
 import type { ShortlistItem, ShortlistStatus } from "../types";
 
-const STAGES: { status: ShortlistStatus; label: string; hint: string }[] = [
-  { status: "SHORTLISTED", label: "Shortlisted", hint: "Not contacted yet" },
-  { status: "CONTACTED", label: "Contacted", hint: "Talking to the placement cell" },
-  { status: "DRIVE_SCHEDULED", label: "Drive scheduled", hint: "Date agreed" },
-  { status: "HIRED", label: "Hired", hint: "Offers made" },
-  { status: "DROPPED", label: "Dropped", hint: "Not pursuing" },
+const STAGES: { status: ShortlistStatus; label: string; hint: string; color: string }[] = [
+  { status: "SHORTLISTED", label: "Shortlisted", hint: "Not contacted yet", color: "#8a97a8" },
+  { status: "CONTACTED", label: "Contacted", hint: "Talking to the placement cell", color: "#2445a8" },
+  { status: "DRIVE_SCHEDULED", label: "Drive scheduled", hint: "Date agreed", color: "#7c5cc4" },
+  { status: "HIRED", label: "Hired", hint: "Offers made", color: "#148f77" },
+  { status: "DROPPED", label: "Dropped", hint: "Not pursuing", color: "#c8492f" },
 ];
+const STAGE_COLOR = Object.fromEntries(STAGES.map((s) => [s.status, s.color])) as Record<ShortlistStatus, string>;
 
 export default function ShortlistPage() {
   const [items, setItems] = useState<ShortlistItem[] | null>(null);
@@ -80,12 +82,13 @@ export default function ShortlistPage() {
       {!items && !error && <p className="mt-8 text-muted">Loading your shortlist</p>}
 
       {items && items.length === 0 && (
-        <div className="card mt-8 max-w-xl p-8">
-          <h2 className="text-xl font-bold">Nothing on your shortlist yet</h2>
-          <p className="mt-2 text-ink-soft">
+        <div className="card relative mt-8 max-w-xl overflow-hidden p-8">
+          <div className="absolute inset-0 text-lapis"><Contours seed={17} rings={10} cx={1} cy={0.1} opacity={0.14} /></div>
+          <h2 className="relative text-xl font-bold">Nothing on your shortlist yet</h2>
+          <p className="relative mt-2 max-w-sm text-ink-soft">
             Search for campuses, then add the ones you want to contact. They will show up here so you can track each one.
           </p>
-          <Link to="/app/search" className="btn btn-primary mt-5">Find campuses</Link>
+          <Link to="/app/search" className="btn btn-primary relative mt-5">Find campuses</Link>
         </div>
       )}
 
@@ -99,10 +102,12 @@ export default function ShortlistPage() {
                 onDragOver={(e) => { e.preventDefault(); setOver(stage.status); }}
                 onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(null); }}
                 onDrop={(e) => drop(stage.status, e)}
-                className={`min-h-[180px] rounded-[var(--radius-card)] p-3 transition-colors ${
-                  over === stage.status ? "bg-lapis-wash outline-2 outline-dashed outline-lapis/50" : "bg-line-soft/70"}`}>
-                <h2 id={`stage-${stage.status}`} className="flex items-baseline justify-between px-1 text-base font-bold">
-                  {stage.label} <span className="font-sans text-sm font-normal text-muted num">{inStage.length}</span>
+                className={`min-h-[220px] rounded-[var(--radius-card)] border-t-[3px] p-3 transition-colors ${
+                  over === stage.status ? "bg-lapis-wash outline-2 outline-dashed outline-lapis/50" : "bg-line-soft/60"}`}
+                style={{ borderTopColor: stage.color }}>
+                <h2 id={`stage-${stage.status}`} className="flex items-center justify-between px-1 text-base font-bold">
+                  <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full" style={{ background: stage.color }} />{stage.label}</span>
+                  <span className="grid h-6 min-w-6 place-items-center rounded-full bg-surface px-1.5 font-sans text-[0.78rem] font-semibold text-ink-soft shadow-[var(--shadow-card)] num">{inStage.length}</span>
                 </h2>
                 <p className="px-1 text-[0.8rem] text-muted">{stage.hint}</p>
                 <ul className="mt-3 space-y-3">
@@ -133,7 +138,8 @@ function ShortlistCard({ item, onUpdate, onRemove }: {
 }) {
   const [notes, setNotes] = useState(item.notes ?? "");
   return (
-    <article className="card cursor-grab p-3.5 text-sm active:cursor-grabbing" draggable
+    <article className="card card-lift cursor-grab border-l-[3px] p-3.5 text-sm active:cursor-grabbing" draggable
+      style={{ borderLeftColor: STAGE_COLOR[item.status] }}
       onDragStart={(e) => { e.dataTransfer.setData("text/plain", String(item.id)); e.dataTransfer.effectAllowed = "move"; }}>
       <div className="flex items-start justify-between gap-2">
         <GripVertical size={15} className="mt-0.5 -ml-1 shrink-0 text-muted" aria-hidden="true" />
@@ -141,7 +147,8 @@ function ShortlistCard({ item, onUpdate, onRemove }: {
           to={`/app/colleges/${item.collegeId}?role=${item.roleCode}&openings=${item.openings}&offer=${item.offerLpa}`}>
           {item.collegeName}
         </Link>
-        <span className="font-display text-lg font-bold leading-none num">{item.score}</span>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper font-display text-[0.95rem] font-bold ring-2 num"
+          style={{ ["--tw-ring-color" as string]: STAGE_COLOR[item.status] }}>{item.score}</span>
       </div>
       <p className="mt-1 text-muted">{item.openings} {plural(item.roleName, item.openings)} at {lpa(item.offerLpa)}</p>
 

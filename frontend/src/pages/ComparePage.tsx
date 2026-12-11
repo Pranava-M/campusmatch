@@ -3,10 +3,13 @@ import { motion } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
-import { PART_COLOR, ScoreBar, VerdictTag } from "../components/ScoreParts";
-import { CountUp } from "../lib/anim";
+import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip } from "recharts";
+import ScoreDial from "../components/ScoreDial";
+import { PART_COLOR, VerdictTag } from "../components/ScoreParts";
 import { lpa, plural } from "../lib/format";
 import type { CollegeDetail, Role } from "../types";
+
+const SERIES = ["#2445a8", "#148f77", "#7c5cc4"];
 
 type Detail = CollegeDetail & { score: NonNullable<CollegeDetail["score"]> };
 
@@ -46,6 +49,15 @@ export default function ComparePage() {
     return values.map((v) => v === target && values.filter((x) => x === target).length < values.length);
   };
 
+  const radar = details[0].score.components.map((c, ci) => {
+    const row: Record<string, string | number> = { part: c.label.replace(" competitiveness", "").replace(" strength", "") };
+    details.forEach((d, i) => {
+      const p = d.score.components[ci];
+      row[`c${i}`] = Math.round((p.points / p.maxPoints) * 100);
+    });
+    return row;
+  });
+
   const rows: { label: string; values: number[]; show: (v: number, d: Detail) => ReactNode; lowerIsBetter?: boolean }[] = [
     { label: "Placed (latest batch)", values: details.map((d) => d.score.placementPercent), show: (v) => `${Math.round(v)}%` },
     { label: "Median package", values: details.map((d) => d.score.medianLpa), show: (v) => lpa(v) },
@@ -60,26 +72,30 @@ export default function ComparePage() {
       <button onClick={() => navigate(-1)} className="mb-5 inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink">
         <ArrowLeft size={15} /> Back to results
       </button>
-      <h1 className="text-[2rem] font-bold">Compare campuses</h1>
+      <h1 className="text-[2.2rem] font-bold">Compare campuses</h1>
       <p className="text-ink-soft">
         For {openings} {plural(role?.name ?? roleCode, openings)} at {lpa(offer)}. Dots mark the best value in each row.
       </p>
 
       <div className="mt-7 overflow-x-auto">
-        <table className="w-full min-w-[720px] border-separate border-spacing-x-3 num">
+        <table className="w-full min-w-[720px] table-fixed border-separate border-spacing-x-3 num">
           <thead>
             <tr>
               <th className="w-44" />
               {details.map((d, i) => (
-                <th key={d.college.id} className="align-top text-left font-normal">
+                <th key={d.college.id} className="h-px align-top text-left font-normal">
                   <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
-                    className="card p-5">
-                    <Link to={`/app/colleges/${d.college.id}?role=${roleCode}&openings=${openings}&offer=${offer}`}
-                      className="font-semibold leading-snug hover:text-lapis">{d.college.name}</Link>
-                    <p className="text-sm text-muted">{d.college.city}{rankText(d.college.nirfRankLabel)}</p>
-                    <p className="mt-3 font-display text-[3rem] leading-none font-bold"><CountUp value={d.score.score} /></p>
-                    <div className="mt-2"><VerdictTag verdict={d.score.verdict} label={d.score.verdictLabel} /></div>
-                    <div className="mt-4"><ScoreBar components={d.score.components} delay={0.2 + i * 0.1} /></div>
+                    className="card relative h-full overflow-hidden p-5">
+                    <span className="absolute inset-x-0 top-0 h-1" style={{ background: SERIES[i] }} />
+                    <div className="flex items-center gap-4">
+                      <ScoreDial components={d.score.components} score={d.score.score} size={92} verdict={d.score.verdict} delay={i * 0.1} />
+                      <div className="min-w-0">
+                        <Link to={`/app/colleges/${d.college.id}?role=${roleCode}&openings=${openings}&offer=${offer}`}
+                          className="font-semibold leading-snug hover:text-lapis">{d.college.name}</Link>
+                        <p className="text-sm text-muted">{d.college.city}{rankText(d.college.nirfRankLabel)}</p>
+                        <div className="mt-2"><VerdictTag verdict={d.score.verdict} label={d.score.verdictLabel} /></div>
+                      </div>
+                    </div>
                   </motion.div>
                 </th>
               ))}
@@ -129,6 +145,39 @@ export default function ComparePage() {
           </tbody>
         </table>
       </div>
+      <section className="card mt-7 grid items-center gap-6 p-6 lg:grid-cols-[minmax(0,1fr)_320px]" aria-label="Score shape">
+        <div className="h-[300px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <RadarChart data={radar} outerRadius="75%">
+              <PolarGrid stroke="var(--color-line)" />
+              <PolarAngleAxis dataKey="part" tick={{ fill: "var(--color-ink-soft)", fontSize: 13 }} />
+              <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
+              {details.map((d, i) => (
+                <Radar key={d.college.id} name={d.college.name} dataKey={`c${i}`} stroke={SERIES[i]} fill={SERIES[i]}
+                  fillOpacity={0.12} strokeWidth={2.2} dot={{ r: 3 }} />
+              ))}
+              <Tooltip formatter={(v) => `${v}% of the part's points`}
+                contentStyle={{ borderRadius: 10, border: "1px solid var(--color-line)", boxShadow: "var(--shadow-lift)" }} />
+            </RadarChart>
+          </ResponsiveContainer>
+        </div>
+        <div>
+          <h2 className="text-lg font-bold">Score shape</h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Each point shows how much of that part's maximum the campus earned. A bigger, rounder shape is a stronger all-round match.
+          </p>
+          <ul className="mt-4 space-y-2 text-sm">
+            {details.map((d, i) => (
+              <li key={d.college.id} className="flex items-center gap-2.5">
+                <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: SERIES[i] }} />
+                <span className="truncate">{d.college.name}</span>
+                <span className="ml-auto font-semibold num">{d.score.score}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
     </div>
   );
 }

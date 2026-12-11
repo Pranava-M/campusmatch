@@ -58,7 +58,8 @@ const VERDICT_STYLE: Record<Verdict, string> = {
 
 export function VerdictTag({ verdict, label }: { verdict: Verdict; label: string }) {
   return (
-    <span className={`inline-block rounded px-2 py-0.5 text-[0.8rem] font-semibold ${VERDICT_STYLE[verdict]}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.8rem] font-semibold whitespace-nowrap ${VERDICT_STYLE[verdict]}`}>
+      <span className="h-1.5 w-1.5 rounded-full" style={{ background: VERDICT_COLOR[verdict] }} />
       {label}
     </span>
   );

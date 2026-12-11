@@ -37,8 +37,8 @@ describe("compare page", () => {
         <Routes><Route path="/app/compare" element={<ComparePage />} /></Routes>
       </MemoryRouter>,
     );
-    expect(await screen.findByText("Alpha College")).toBeInTheDocument();
-    expect(screen.getByText("Beta College")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Alpha College" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Beta College" })).toBeInTheDocument();
 
     const placedRow = screen.getByText("Placed (latest batch)").closest("tr")!;
     expect(within(placedRow).getByText("92%")).toHaveClass("font-semibold");

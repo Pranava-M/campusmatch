@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth";
+import Contours from "../components/Contours";
 import Logo from "../components/Logo";
 import { lpa, plural } from "../lib/format";
 import type { CollegeDetail, SearchResponse } from "../types";
@@ -52,23 +53,38 @@ export default function ReportPage() {
         <button onClick={() => window.print()} className="btn btn-primary"><Printer size={16} /> Print or save as PDF</button>
       </div>
 
-      <article className="mx-auto max-w-[820px] bg-surface px-10 py-12 print:px-0 print:py-0">
-        <header className="flex items-start justify-between border-b-2 border-ink pb-5">
-          <div>
-            <h1 className="text-[1.9rem] font-bold">Campus hiring report</h1>
-            <p className="mt-1 text-ink-soft">
-              {result.openings} {roleName} near {result.city} at {lpa(result.offerLpa)}
-            </p>
+      <article className="mx-auto my-8 max-w-[820px] overflow-hidden rounded-2xl bg-surface print:my-0 print:rounded-none"
+        style={{ boxShadow: "var(--shadow-lift)" }}>
+        <header className="relative overflow-hidden bg-ink-deep px-10 pt-9 pb-8 text-white [print-color-adjust:exact]">
+          <div className="absolute inset-0 text-lapis-glow"><Contours seed={9} rings={12} cx={0.92} cy={0.3} opacity={0.3} animate={false} /></div>
+          <div className="relative flex items-start justify-between gap-6">
+            <Logo light />
+            <div className="text-right text-sm text-white/65">
+              <p>{today}</p>
+              {user && <p>Prepared by {user.fullName}, {user.companyName}</p>}
+            </div>
           </div>
-          <div className="text-right text-sm text-muted">
-            <Logo />
-            <p className="mt-2">{today}</p>
-            {user && <p>Prepared by {user.fullName}, {user.companyName}</p>}
-          </div>
+          <h1 className="relative mt-8 text-[2.2rem] font-bold">Campus hiring report</h1>
+          <p className="relative mt-1 text-lg text-white/80">
+            {result.openings} {roleName} near {result.city} at <span className="font-semibold text-marigold">{lpa(result.offerLpa)}</span>
+          </p>
+          <dl className="relative mt-6 grid grid-cols-3 gap-3">
+            {[
+              ["Campuses ranked", String(ranked.length)],
+              ["Campuses to visit", String(result.plan.stops.length)],
+              ["Openings covered", `${result.plan.covered} of ${result.plan.openings}`],
+            ].map(([k, v]) => (
+              <div key={k} className="rounded-xl bg-white/8 px-4 py-3 ring-1 ring-white/12">
+                <dt className="text-[0.8rem] text-white/60">{k}</dt>
+                <dd className="font-display text-[1.5rem] font-bold num">{v}</dd>
+              </div>
+            ))}
+          </dl>
         </header>
+        <div className="px-10 pb-12">
 
         <section className="mt-7">
-          <h2 className="text-lg font-bold">Recommendation</h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold"><span className="h-4 w-1 rounded-full bg-lapis" />Recommendation</h2>
           <p className="mt-1">{result.plan.summary}</p>
           {result.plan.stops.length > 0 && (
             <ol className="mt-3 list-decimal space-y-1 pl-5">
@@ -80,7 +96,7 @@ export default function ReportPage() {
         </section>
 
         <section className="mt-7">
-          <h2 className="text-lg font-bold">Ranked campuses within {result.radiusKm} km</h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold"><span className="h-4 w-1 rounded-full bg-lapis" />Ranked campuses within {result.radiusKm} km</h2>
           <table className="mt-3 w-full text-sm num [&_td]:whitespace-nowrap [&_td:nth-child(2)]:whitespace-normal">
             <thead>
               <tr className="border-b border-ink text-left">
@@ -115,7 +131,7 @@ export default function ReportPage() {
         </section>
 
         <section className="mt-7 break-inside-avoid">
-          <h2 className="text-lg font-bold">How the score is calculated</h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold"><span className="h-4 w-1 rounded-full bg-lapis" />How the score is calculated</h2>
           <p className="mt-1 text-sm text-ink-soft">
             Each campus gets up to 100 points: package competitiveness (30), placement strength (25), talent pool (20),
             placement trend (10) and institution quality (15). Only branches that fit the role count. Where a college
@@ -126,7 +142,7 @@ export default function ReportPage() {
         </section>
 
         <section className="mt-7 break-inside-avoid">
-          <h2 className="text-lg font-bold">Sources</h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold"><span className="h-4 w-1 rounded-full bg-lapis" />Sources</h2>
           <p className="mt-1 text-sm text-ink-soft">
             Placement figures are from each college's NIRF 2025 filing (Ministry of Education), reported by the college
             itself. Salaries are medians of placed graduates.
@@ -137,6 +153,7 @@ export default function ReportPage() {
             ))}
           </ul>
         </section>
+        </div>
       </article>
     </div>
   );

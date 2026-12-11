@@ -35,7 +35,15 @@
   --font-display: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
   --font-sans: "Public Sans Variable", "Segoe UI", system-ui, sans-serif;
 
-  --radius-card: 8px;
+  --color-ink-deep: #0d1722;
+  --color-lapis-glow: #5b7be6;
+
+  --radius-card: 14px;
+
+  /* Two-layer shadows tinted with ink, so surfaces feel lifted rather than grey */
+  --shadow-card: 0 1px 0 rgb(20 32 46 / 0.04), 0 1px 3px rgb(20 32 46 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(20 32 46 / 0.04), 0 18px 40px -12px rgb(20 32 46 / 0.22);
+  --shadow-float: 0 4px 8px rgb(13 23 34 / 0.08), 0 28px 60px -16px rgb(13 23 34 / 0.38);
 }
 
 @layer base {
@@ -75,6 +83,33 @@
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+  /* A card that rises when pointed at */
+  .card-lift {
+    transition: box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 160ms;
+  }
+  .card-lift:hover {
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-2px);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 999px;
+    padding: 0.12rem 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: var(--color-line-soft);
+    color: var(--color-ink-soft);
+    white-space: nowrap;
+  }
+  .eyebrow {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-muted);
   }
   .btn {
     display: inline-flex;
@@ -93,16 +128,23 @@
     cursor: not-allowed;
   }
   .btn-primary {
-    background: var(--color-lapis);
+    background: linear-gradient(180deg, #2c50bd 0%, var(--color-lapis) 100%);
     color: white;
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.18) inset, 0 6px 16px -6px rgb(36 69 168 / 0.6);
+    transition: background-color 120ms, box-shadow 200ms, transform 120ms;
   }
   .btn-primary:hover:not(:disabled) {
     background: var(--color-lapis-dark);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.14) inset, 0 10px 22px -8px rgb(36 69 168 / 0.7);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(1px);
   }
   .btn-quiet {
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     color: var(--color-ink);
+    box-shadow: 0 1px 2px rgb(20 32 46 / 0.05);
   }
   .btn-quiet:hover:not(:disabled) {
     border-color: var(--color-ink-soft);
@@ -190,4 +232,52 @@
   body { background: white; }
   .break-inside-avoid { break-inside: avoid; }
   tr { break-inside: avoid; }
+}
+
+/* Slow drift for the contour texture in hero bands */
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(-2%, 1%, 0) rotate(2deg); }
+}
+.drift { animation: drift 24s ease-in-out infinite alternate; }
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.6); opacity: 0.55; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.pulse-ring { animation: pulse-ring 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee { animation: marquee 60s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+
+/* The "try a different offer" slider: marigold, because it is the offer */
+.offer-slider {
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-marigold-wash), var(--color-marigold));
+  cursor: pointer;
+}
+.offer-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  border: 5px solid var(--color-marigold);
+  box-shadow: 0 2px 8px rgb(240 162 2 / 0.5);
+  transition: transform 150ms;
+}
+.offer-slider::-webkit-slider-thumb:hover { transform: scale(1.12); }
+.offer-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+  border: 5px solid var(--color-marigold);
+  box-shadow: 0 2px 8px rgb(240 162 2 / 0.5);
 }
