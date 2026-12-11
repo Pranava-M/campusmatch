@@ -242,7 +242,7 @@ export default function SearchPage() {
                       results={result.results} activeId={activeId} onSelect={focusRow} />
                   ) : (
                     <Suspense fallback={<div className="h-[320px] bg-line-soft/60" />}>
-                      <CampusScene className="h-[320px]" radiusKm={result.radiusKm} labels={2} activeKey={activeId}
+                      <CampusScene className="h-[320px]" background="#ffffff" radiusKm={result.radiusKm} labels={2} activeKey={activeId}
                         onSelect={(k) => focusRow(Number(k))}
                         campuses={result.results.map((c) => ({
                           key: c.collegeId, name: c.name, score: c.score, verdict: c.verdict,

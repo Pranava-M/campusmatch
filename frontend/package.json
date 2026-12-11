@@ -16,6 +16,7 @@
     "@fontsource-variable/public-sans": "^5.3.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.89.0",
     "motion": "^15.0.2",

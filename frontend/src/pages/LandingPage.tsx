@@ -152,7 +152,7 @@ export default function LandingPage() {
         <motion.div className="relative" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}>
           <Suspense fallback={<div className="h-[440px] rounded-2xl bg-line-soft/60 sm:h-[560px]" />}>
-            <CampusScene className="h-[440px] sm:h-[560px]" radiusKm={40} labels={2}
+            <CampusScene className="h-[440px] [mask-image:radial-gradient(ellipse_at_center,black_66%,transparent_90%)] sm:h-[560px]" radiusKm={40} labels={2}
               campuses={scene.campuses.map((c, i) => ({ key: i, name: c.name, x: c.x, z: c.z,
                 score: c.score, verdict: c.verdict as Verdict }))} />
           </Suspense>
