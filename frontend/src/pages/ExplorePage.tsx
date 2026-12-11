@@ -2,7 +2,7 @@ import "leaflet/dist/leaflet.css";
 import { ArrowDown, ArrowUp, ExternalLink, Search, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
-import { CircleMarker, MapContainer, TileLayer, Tooltip as MapTip } from "react-leaflet";
+import { CircleMarker, MapContainer, TileLayer, Tooltip as MapTip, useMap } from "react-leaflet";
 import { Link } from "react-router-dom";
 import {
   Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis,
@@ -156,7 +156,7 @@ export default function ExplorePage() {
         </div>
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-          <Reveal className="card overflow-hidden">
+          <Reveal className="card flex flex-col overflow-hidden">
             <div className="flex items-center justify-between border-b border-line-soft px-4 py-2.5">
               <p className="text-sm font-semibold">Where they are</p>
               <div className="flex items-center gap-3">
@@ -169,7 +169,8 @@ export default function ExplorePage() {
                 )}
               </div>
             </div>
-            <MapContainer center={[21.5, 79]} zoom={5} scrollWheelZoom={false} preferCanvas className="h-[430px] w-full">
+            <MapContainer center={[21.5, 79]} zoom={5} scrollWheelZoom={false} preferCanvas className="min-h-[430px] w-full flex-1">
+              <FitToCard />
               <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
               {showListed && listedShown.map((l) => (
@@ -342,4 +343,16 @@ function Spark({ values, growth }: { values: number[]; growth: number }) {
       <span className={`text-[0.8rem] font-semibold ${up ? "text-good" : "text-warn"}`}>{up ? "+" : ""}{Math.round(growth)}%</span>
     </span>
   );
+}
+
+/** Keeps Leaflet's tiles filling the card when the card grows to match the charts beside it. */
+function FitToCard() {
+  const map = useMap();
+  useEffect(() => {
+    const box = map.getContainer();
+    const watch = new ResizeObserver(() => map.invalidateSize());
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, [map]);
+  return null;
 }

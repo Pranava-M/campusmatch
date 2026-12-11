@@ -24,7 +24,7 @@ export function CountUp({ value, decimals = 0, duration = 0.9, className }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, inView, still, duration]);
 
-  return <span ref={ref} className={className}>{shown.toFixed(decimals)}</span>;
+  return <span ref={ref} className={className}>{shown.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}</span>;
 }
 
 /** Fades and lifts its children in the first time they scroll into view. */

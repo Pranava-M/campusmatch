@@ -185,7 +185,7 @@ export default function LandingPage() {
       {/* PROOF */}
       <section className="relative border-y border-line bg-surface">
         <div className="mx-auto grid max-w-[1280px] grid-cols-2 gap-6 px-5 py-9 sm:px-8 md:grid-cols-4">
-          {([[110, "engineering colleges in 25 states"], [1139, "cities and towns to search from"], [330, "graduating batches on record"], [34, "job roles mapped to branches"]] as const)
+          {([[110, "colleges scored from NIRF 2025 placement data"], [13045, "more AICTE-approved campuses on the map"], [1139, "cities and towns to search from"], [34, "job roles mapped to branches"]] as const)
             .map(([n, label], i) => (
               <Reveal key={label} delay={i * 0.06}>
                 <p className="font-display text-[2.6rem] leading-none font-bold num"><CountUp value={n} /></p>
