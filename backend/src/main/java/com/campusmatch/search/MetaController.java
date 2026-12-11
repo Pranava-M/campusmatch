@@ -25,7 +25,11 @@ public class MetaController {
     private final CollegeRepository colleges;
     private final JobRoleRepository roles;
 
-    public MetaController(CityRepository cities, CollegeRepository colleges, JobRoleRepository roles) {
+    private final com.campusmatch.data.DirectoryImporter directory;
+
+    public MetaController(CityRepository cities, CollegeRepository colleges, JobRoleRepository roles,
+                          com.campusmatch.data.DirectoryImporter directory) {
+        this.directory = directory;
         this.cities = cities;
         this.colleges = colleges;
         this.roles = roles;
@@ -41,6 +45,12 @@ public class MetaController {
                 .map(c -> new CityView(c.getName(), c.getState(), c.getLatitude(), c.getLongitude(),
                         counts.getOrDefault(c.getName().toLowerCase(), 0L)))
                 .toList();
+    }
+
+    /** Progress of the OpenStreetMap college directory, and how many colleges it lists. */
+    @GetMapping("/directory")
+    public com.campusmatch.data.DirectoryImporter.Status directory() {
+        return directory.status();
     }
 
     @GetMapping("/roles")

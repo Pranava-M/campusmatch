@@ -190,3 +190,26 @@ export interface AdminCollege {
   branches: number;
   latestYear: number;
 }
+
+export interface YearSummary {
+  year: number;
+  graduating: number;
+  placed: number;
+  placementPercent: number;
+  medianLpa: number;
+  higherStudies: number;
+}
+
+export interface CollegeSummary {
+  id: number;
+  name: string;
+  city: string;
+  state: string;
+  latitude: number;
+  longitude: number;
+  nirfRank: number | null;
+  nirfRankLabel: string | null;
+  institutionType: string | null;
+  source: string | null;
+  years: YearSummary[];
+}

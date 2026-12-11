@@ -1,7 +1,6 @@
 import type {
   AdminCollege, City, CollegeDetail, ImportResult, Role, SearchRequest, SearchResponse,
-  ShortlistItem, ShortlistStatus, User,
-} from "./types";
+  ShortlistItem, ShortlistStatus, User, CollegeSummary } from "./types";
 
 const TOKEN_KEY = "campusmatch.token";
 
@@ -78,6 +77,7 @@ export const api = {
 
   cities: () => request<City[]>("/meta/cities"),
   roles: () => request<Role[]>("/meta/roles"),
+  explore: () => request<CollegeSummary[]>("/explore/colleges"),
 
   search: (req: SearchRequest) => request<SearchResponse>("/search", { method: "POST", json: req }),
   college: (id: number, roleCode?: string, openings?: number, offerLpa?: number) => {

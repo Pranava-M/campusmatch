@@ -9,6 +9,14 @@ import org.springframework.data.repository.query.Param;
 public interface CollegeRepository extends JpaRepository<College, Long> {
     Optional<College> findByCode(String code);
 
+    long countByCodeStartingWith(String prefix);
+
+    @Query("""
+            select c.id, c.name, c.city, c.state, c.latitude, c.longitude, c.institutionType
+            from College c where c.code like :pattern order by c.state, c.city, c.name
+            """)
+    List<Object[]> findListed(@Param("pattern") String pattern);
+
     List<College> findAllByOrderByCityAscNameAsc();
 
     /** Colleges inside a latitude/longitude box. The exact radius is checked afterwards. */

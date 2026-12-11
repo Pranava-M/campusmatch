@@ -44,7 +44,14 @@ public class SearchService {
 
     public record SearchResponse(String city, String state, double centerLatitude, double centerLongitude,
                                  int radiusKm, RoleSummary role, int openings, double offerLpa,
-                                 int collegesFound, List<CampusScore> results, HiringPlan plan) { }
+                                 int collegesFound, List<CampusScore> results, HiringPlan plan,
+                                 int listedFound, List<Listing> listed) { }
+
+    /** A campus in range that publishes no placement figures: shown, never scored. */
+    public record Listing(long id, String name, String city, double latitude, double longitude, double distanceKm,
+                          String institutionType) { }
+
+    private static final int MAX_LISTED = 300;
 
     private final CityRepository cities;
     private final CollegeRepository colleges;
@@ -82,7 +89,17 @@ public class SearchService {
         HiringBrief brief = new HiringBrief(role.getName(), role.getBranchWeights(),
                 request.openings(), request.offerLpa(), role.getAllUgShare());
 
+        List<Listing> listed = nearby.stream()
+                .filter(c -> !statsByCollege.containsKey(c.getId()))
+                .map(c -> new Listing(c.getId(), c.getName(), c.getCity(), c.getLatitude(), c.getLongitude(),
+                        Math.round(Stats.distanceKm(city.getLatitude(), city.getLongitude(), c.getLatitude(),
+                                c.getLongitude()) * 10) / 10.0, c.getInstitutionType()))
+                .filter(l -> l.distanceKm() <= radius)
+                .sorted(Comparator.comparingDouble(Listing::distanceKm))
+                .toList();
+
         List<CampusScore> ranked = nearby.stream()
+                .filter(c -> statsByCollege.containsKey(c.getId()))
                 .map(c -> snapshot(c, city, statsByCollege.getOrDefault(c.getId(), List.of())))
                 .filter(s -> s.distanceKm() <= radius)
                 .map(s -> engine.score(s, brief))
@@ -93,7 +110,8 @@ public class SearchService {
 
         return new SearchResponse(city.getName(), city.getState(), city.getLatitude(), city.getLongitude(),
                 radius, RoleSummary.of(role), request.openings(), request.offerLpa(), ranked.size(), ranked,
-                planner.plan(ranked, request.openings()));
+                planner.plan(ranked, request.openings()), listed.size(),
+                listed.subList(0, Math.min(MAX_LISTED, listed.size())));
     }
 
     /** Scores a single college, measuring distance from the centre of its own city. */

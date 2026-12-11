@@ -50,6 +50,7 @@ public class ExploreController {
         List<CollegeSummary> out = new ArrayList<>();
         for (College c : all) {
             List<BranchStat> rows = byCollege.getOrDefault(c.getId(), List.of());
+            if (rows.isEmpty()) continue; // listed-only colleges come from /listed
             // Prefer branch-wise rows; fall back to the college-wide row
             boolean hasBranches = rows.stream().anyMatch(r -> r.getBranch() != Branch.ALL_UG);
             TreeMap<Integer, List<BranchYear>> byYear = new TreeMap<>();
@@ -77,5 +78,12 @@ public class ExploreController {
         out.sort(Comparator.comparing((CollegeSummary s) -> s.nirfRank() == null ? Integer.MAX_VALUE : s.nirfRank())
                 .thenComparing(CollegeSummary::name));
         return out;
+    }
+
+    /** Colleges listed from OpenStreetMap (no placement data), compact: id, name, city, state, lat, lng, type. */
+    @GetMapping("/listed")
+    @Transactional(readOnly = true)
+    public List<Object[]> listed() {
+        return colleges.findListed(com.campusmatch.data.DirectoryImporter.CODE_PREFIX + "%");
     }
 }

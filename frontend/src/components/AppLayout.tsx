@@ -1,4 +1,4 @@
-import { Database, ListChecks, LogOut, Search } from "lucide-react";
+import { Compass, Database, ListChecks, LogOut, Search } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Suspense, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -51,6 +51,7 @@ export default function AppLayout() {
         <p className="relative mt-10 hidden px-3 text-[0.75rem] font-semibold text-white/40 lg:block">Campus hiring</p>
         <nav className="relative mt-4 flex gap-1 overflow-x-auto lg:mt-2 lg:flex-col" aria-label="Main">
           <NavItem to="/app/search"><Search size={17} /> Find campuses</NavItem>
+          <NavItem to="/app/explore"><Compass size={17} /> Explore India</NavItem>
           <NavItem to="/app/shortlist"><ListChecks size={17} /> Shortlist</NavItem>
           {user?.role === "ADMIN" && <NavItem to="/app/admin"><Database size={17} /> Campus data</NavItem>}
         </nav>

@@ -30,7 +30,11 @@ public class AdminController {
     private final CollegeRepository colleges;
     private final BranchStatRepository stats;
 
-    public AdminController(ImportService importer, CollegeRepository colleges, BranchStatRepository stats) {
+    private final DirectoryImporter directory;
+
+    public AdminController(ImportService importer, CollegeRepository colleges, BranchStatRepository stats,
+                           DirectoryImporter directory) {
+        this.directory = directory;
         this.importer = importer;
         this.colleges = colleges;
         this.stats = stats;
@@ -70,5 +74,12 @@ public class AdminController {
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not read the file");
         }
+    }
+
+    /** Fetches the OpenStreetMap college directory again, in the background. */
+    @PostMapping("/directory/import")
+    public DirectoryImporter.Status importDirectory() {
+        directory.start();
+        return directory.status();
     }
 }

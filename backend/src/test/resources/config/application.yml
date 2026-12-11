@@ -1,0 +1,4 @@
+# Tests must not call OpenStreetMap
+campusmatch:
+  directory:
+    auto-import: false

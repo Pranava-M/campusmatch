@@ -15,6 +15,7 @@ const SearchPage = lazy(() => import("./pages/SearchPage"));
 const CollegePage = lazy(() => import("./pages/CollegePage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const ComparePage = lazy(() => import("./pages/ComparePage"));
+const ExplorePage = lazy(() => import("./pages/ExplorePage"));
 const ReportPage = lazy(() => import("./pages/ReportPage"));
 
 createRoot(document.getElementById("root")!).render(
@@ -33,6 +34,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="colleges/:id" element={<CollegePage />} />
             <Route path="shortlist" element={<ShortlistPage />} />
             <Route path="compare" element={<ComparePage />} />
+            <Route path="explore" element={<ExplorePage />} />
             <Route path="admin" element={<RequireAuth admin><AdminPage /></RequireAuth>} />
           </Route>
           <Route path="/app/report" element={<RequireAuth><Suspense fallback={null}><ReportPage /></Suspense></RequireAuth>} />
