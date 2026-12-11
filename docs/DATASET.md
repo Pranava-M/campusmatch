@@ -58,6 +58,14 @@ are used only for distance and the map.
 college town: 1,139 places HR can search from. A town with no college nearby simply returns nothing until the radius
 is widened. Same-named places in different states carry the state in brackets.
 
+**AICTE directory (listed, not scored).** On first start `DirectoryImporter` reads AICTE's approved-institutes
+feed for 2025-26 (facilities.aicte-india.org), state by state and programme by programme: 13,045 institutes after
+removing duplicates and the colleges already covered by NIRF. Each row keeps the name, district, institution type
+and programmes. AICTE gives a district, not coordinates, so each institute is placed at its district: by name from
+GeoNames (`data/places_in.csv`, 16,367 places), or for districts not named after a town, at the headquarters in
+`data/district_hq.csv`. Institutes sharing a district are spread out a little so they don't sit on one point. These
+institutes publish no placement figures, so CampusMatch shows them but never gives them a score.
+
 **NIRF rank.** `nirfRank` is the NIRF 2025 Engineering rank used for scoring. Colleges ranked in a band (101-150,
 151-200) store the band's first number and show the band.
 

@@ -22,6 +22,12 @@ links back to the government PDF it came from. NIRF publishes college-wide figur
 estimates the matching share for each role and says so on screen. See [docs/DATASET.md](docs/DATASET.md) for sources
 and caveats. A fictional branch-wise dataset is included for demos (`campusmatch.dataset: demo`).
 
+On first start the backend also downloads AICTE's public list of approved institutes for 2025-26: **about 13,000
+campuses across all 35 states and union territories**, with the programmes each one runs. These appear on the map,
+in the explorer and under "more campuses in range" so HR can see every option nearby. They have no published
+placement figures, so they are listed but never scored or ranked. An admin can fetch the list again from the
+Campus data page.
+
 ## Features
 
 - **Sign in and accounts** for HR users, with JWT authentication and an admin role (Spring Security)
