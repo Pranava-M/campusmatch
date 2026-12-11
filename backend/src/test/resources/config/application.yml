@@ -2,3 +2,4 @@
 campusmatch:
   directory:
     auto-import: false
+  demo-pipeline: false
