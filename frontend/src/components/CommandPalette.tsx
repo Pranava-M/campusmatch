@@ -14,6 +14,12 @@ interface Item {
   run: () => void;
 }
 
+/** "Indian Institute of Technology Madras" -> "iitm", so people can type the short names they use. */
+function acronym(name: string) {
+  return name.split(/[\s(),.-]+/).filter((w) => w && !/^(of|and|the|for|&|in|at)$/i.test(w))
+    .map((w) => w[0]).join("").toLowerCase();
+}
+
 /** Ctrl+K (or Cmd+K) anywhere in the app: jump to a page, a college, or start a search for a city or role. */
 export default function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -61,7 +67,7 @@ export default function CommandPalette() {
     ];
     const text = q.trim().toLowerCase();
     if (!text) return pages;
-    const match = (s: string) => s.toLowerCase().includes(text);
+    const match = (s: string) => s.toLowerCase().includes(text) || acronym(s).startsWith(text);
     const out: Item[] = pages.filter((p) => match(p.label));
     colleges.filter((c) => match(c.name) || match(c.city)).slice(0, 6).forEach((c) => out.push({
       id: `c-${c.id}`, group: "Colleges", label: c.name, hint: `${c.city}, ${c.state}`, icon: <Building2 size={16} />,

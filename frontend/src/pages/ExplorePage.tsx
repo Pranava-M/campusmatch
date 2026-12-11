@@ -195,11 +195,11 @@ export default function ExplorePage() {
             <Reveal className="card p-5" delay={0.05}>
               <h2 className="text-base font-bold">Median package by state</h2>
               <p className="text-[0.8rem] text-muted">Weighted by graduates, latest batch, top 12</p>
-              <div className="mt-3 h-[190px]">
+              <div className="mt-3 h-[260px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={byState} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 4 }}>
                     <XAxis type="number" hide />
-                    <YAxis type="category" dataKey="state" width={120} tick={{ fontSize: 11, fill: "var(--color-ink-soft)" }} />
+                    <YAxis type="category" dataKey="state" width={120} interval={0} tick={{ fontSize: 11, fill: "var(--color-ink-soft)" }} />
                     <Tooltip formatter={(v) => `${v} LPA`} cursor={{ fill: "var(--color-line-soft)" }}
                       contentStyle={{ borderRadius: 10, border: "1px solid var(--color-line)" }} />
                     <Bar dataKey="median" radius={[0, 6, 6, 0]} animationDuration={900}>
