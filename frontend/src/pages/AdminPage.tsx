@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { api } from "../api";
 import type { AdminCollege, ImportResult, DirectoryStatus, VerificationRequest } from "../types";
 import { AnimatePresence, motion } from "motion/react";
@@ -22,8 +22,17 @@ const UPLOADS = [
 
 export default function AdminPage() {
   const [colleges, setColleges] = useState<AdminCollege[]>([]);
+  const [query, setQuery] = useState("");
+  const [shown, setShown] = useState(50);
   const reload = () => api.adminColleges().then(setColleges).catch(() => undefined);
   useEffect(() => { reload(); }, []);
+  // Colleges with placement data first; the 13,000 AICTE listings after them. Only a page is drawn at a time.
+  const matching = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return colleges
+      .filter((c) => !q || `${c.name} ${c.city} ${c.code}`.toLowerCase().includes(q))
+      .sort((a, b) => (b.branches > 0 ? 1 : 0) - (a.branches > 0 ? 1 : 0));
+  }, [colleges, query]);
 
   return (
     <div className="px-5 py-7 sm:px-10">
@@ -39,7 +48,11 @@ export default function AdminPage() {
       <DirectoryCard />
 
       <section className="card mt-7 overflow-x-auto p-6">
-        <h2 className="text-lg font-bold">{colleges.length} colleges</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">{colleges.length.toLocaleString("en-IN")} colleges</h2>
+          <input className="field w-full sm:w-72" placeholder="Search by name, city or code" value={query}
+            onChange={(e) => { setQuery(e.target.value); setShown(50); }} />
+        </div>
         <table className="mt-3 w-full min-w-[640px] text-sm num">
           <thead>
             <tr className="border-b border-line text-left text-muted">
@@ -53,7 +66,7 @@ export default function AdminPage() {
             </tr>
           </thead>
           <tbody>
-            {colleges.map((c) => (
+            {matching.slice(0, shown).map((c) => (
               <tr key={c.id} className="border-b border-line-soft">
                 <td className="py-2 pr-3 text-muted">{c.code}</td>
                 <td className="py-2 pr-3 font-semibold">{c.name}</td>
@@ -66,6 +79,10 @@ export default function AdminPage() {
             ))}
           </tbody>
         </table>
+        <div className="mt-4 flex items-center justify-between text-sm text-muted">
+          <span>Showing {Math.min(shown, matching.length).toLocaleString("en-IN")} of {matching.length.toLocaleString("en-IN")}</span>
+          {shown < matching.length && <button className="btn btn-quiet" onClick={() => setShown((n) => n + 100)}>Show 100 more</button>}
+        </div>
       </section>
     </div>
   );
